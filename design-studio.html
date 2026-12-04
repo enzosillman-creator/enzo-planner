@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Enzos Planner — Design Studio v2</title><style>
+:root{--leather:#482c20;--wood:#211713;--copper:#b28c5d;--cream:#fffaf0;--ink:#3e2a20;--olive:#67745b}
+*{box-sizing:border-box}html{background:#201712}body{margin:0;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at top,#765740 0,#33241c 60%,#1c1310 100%);min-height:100vh}
+button,a{font:inherit}button{cursor:pointer}
+.status{font:12px system-ui,sans-serif;color:#f5e4c8;background:#281b16;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.status a{color:#f8e6cd;text-decoration:none;border:1px solid #967856;border-radius:7px;padding:8px}
+.status strong{letter-spacing:1px}
+.modes{display:flex;justify-content:center;gap:10px;padding:14px}
+.modes button{padding:8px 16px;border-radius:8px;background:#f3e5d3;border:1px solid #b59877;color:#473026}
+.modes button.sel{background:#624232;color:white}
+.viewport{margin:auto;padding:5px 15px 35px;max-width:1540px}
+.tablet{position:relative;padding:36px 28px 26px;border-radius:57px;border:4px solid #1b1412;background:linear-gradient(125deg,#100d0c,#262220 24%,#110e0c 80%);box-shadow:0 25px 65px #0d0807ba,inset 0 0 0 2px #645044}
+.tablet::before{content:'';position:absolute;left:50%;top:8px;transform:translateX(-50%);width:7px;height:7px;background:#35383c;border-radius:50%;box-shadow:0 0 0 3px #0e0d0d}
+.binder{position:relative;display:flex;min-height:790px;border-radius:18px;overflow:hidden;background:
+radial-gradient(ellipse at 8% 8%,#a6724c88,transparent 40%),
+repeating-linear-gradient(34deg,#fff1 0px 1px,transparent 1px 5px),
+linear-gradient(125deg,#644130,#311e19 80%);border:6px solid #42291d;box-shadow:inset 0 0 0 2px #986d4b,inset 0 0 19px #0e0706}
+.binder::after{content:'';position:absolute;inset:9px;border:1px dashed #c39b6880;border-radius:13px;pointer-events:none;z-index:4}
+.sidebar{width:258px;flex:0 0 258px;color:#f5e5cc;padding:50px 23px 36px;z-index:3;background:linear-gradient(100deg,#39231b7a,#20151070);box-shadow:inset -12px 0 25px #24120b60}
+.logo{font:italic 35px/1.02 Georgia,serif;color:#fff0d8;letter-spacing:-1px}.sublogo{font:9px system-ui,sans-serif;letter-spacing:2.5px;margin-top:9px;color:#dfc9ad}
+.menu{margin-top:35px;display:grid;gap:5px}
+.menu button{border:0;background:transparent;color:#f2e5d4;text-align:left;border-radius:8px;padding:11px 12px;font-size:16px}
+.menu button.active{background:#fff5e6;color:#432b20;box-shadow:0 2px 0 #d6b58b,inset 3px 0 #b28c5d}
+.menu button:not(.active):hover{background:#ffffff18}
+.paperstack{flex:1;min-width:0;position:relative;margin:21px 33px 24px 17px;padding-left:25px;background:linear-gradient(90deg,#d3bda1 0 3px,#fdf4e8 3px 6px,#ad967c 6px 8px);border-radius:15px 21px 21px 15px;box-shadow:3px 2px 0 #ebdbc8,7px 6px 0 #bba38b,10px 9px 0 #8c7058,14px 14px 19px #1b0f09a6}
+.paper{position:relative;min-height:748px;overflow:hidden;padding:33px clamp(24px,3vw,47px) 110px 36px;border:2px solid #e4d2b9;border-radius:12px 19px 19px 12px;background:
+linear-gradient(90deg,#d7c2a661,transparent 7%),
+repeating-linear-gradient(0deg,transparent 0 31px,#ba9d7720 32px,transparent 33px),
+linear-gradient(110deg,#fffdf7,#fbf3e5 80%);box-shadow:inset 5px 0 19px #6e492921}
+.paper::before{content:'';position:absolute;inset:11px;border:1px solid #d7bd986e;border-radius:8px;pointer-events:none}
+.rings{position:absolute;top:32px;bottom:32px;left:-21px;width:55px;z-index:6;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none}
+.ring{height:33px;border:7px ridge #d7b37d;border-radius:45%;background:transparent;box-shadow:2px 2px 3px #2c180b91,inset 1px 1px #fff0c6}
+.tabs{position:absolute;right:-28px;top:40px;display:grid;gap:3px;z-index:5}
+.tabs span{padding:8px 6px;background:linear-gradient(90deg,#a98c70,#e6ceb0);border-radius:0 7px 7px 0;border:1px solid #79573e;writing-mode:vertical-rl;font:12px Georgia,serif;color:#4b3024;min-height:55px}
+.tabs span:last-child{background:#fae5c8}
+.kicker{font:10px system-ui,sans-serif;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9c7456}
+.page-title{font:italic clamp(33px,4vw,60px)/1.15 Georgia,serif;letter-spacing:-1.5px;color:#51352a;margin:8px 0 4px}
+.subtitle{font:13px Georgia,serif;color:#806d58;margin:5px 0 19px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chips span{padding:9px 13px;border:1px solid #dcc5a5;border-radius:6px;background:#fffaf2;box-shadow:0 2px 3px #63452e13;font-size:12px}
+.columns{display:grid;grid-template-columns:1fr 1.3fr .95fr;gap:11px;align-items:start}
+.column{min-width:0;display:grid;gap:11px}
+.module{border:1px solid #deccb5;border-radius:9px;background:#fffcf5;overflow:hidden;box-shadow:0 3px 8px #4d34200f}
+.module h3{margin:0;background:#674634;color:#fff7eb;letter-spacing:1px;font:12px Georgia,serif;padding:10px 12px}
+.module h3.olive{background:var(--olive)}.module h3.tan{background:#a37d55}
+.content{padding:12px}
+.content p{font:12px/1.5 Georgia,serif;margin:6px 0}
+.item{font:12px/1.5 Georgia,serif;padding:8px 1px;border-bottom:1px solid #e7dbc9;display:flex;gap:8px}
+.item:last-child{border:0}
+.square{width:14px;height:14px;border:1px solid #ad8c65;flex:0 0 14px;border-radius:3px}
+.event{border-left:4px solid #6081a1;padding:7px 10px;background:#f7eee1;font:12px/1.4 Georgia,serif;margin:5px 0}.event.work{border-color:#ad795b}.event small{display:block;color:#806c55;font-size:10px}
+.lines{height:137px;background:repeating-linear-gradient(#fffdf9 0 27px,#ded0bc 28px,#fffdf9 29px)}
+.full{margin-top:12px}
+.rowtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #c9b49b;border-left:1px solid #c9b49b}
+.dayname{background:#624131;color:#fff4e0;text-align:center;padding:9px 1px;font:12px Georgia,serif}
+.cell{min-height:90px;padding:6px;border-right:1px solid #c9b49b;border-bottom:1px solid #c9b49b;background:#fffcf6;font:12px Georgia,serif}
+.cell.off{background:#f3ecdf}.mini-event{font:10px/1.3 Georgia,serif;background:#e4d9c7;border-radius:5px;margin-top:5px;padding:5px;overflow-wrap:anywhere}
+.mini-event.blue{background:#d9e2ef}.mini-event.green{background:#e0e7d4}.mini-event.pink{background:#eddad5}
+.monthgrid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(155px,.9fr);gap:12px}
+.tooltray{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);min-width:min(650px,88%);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 15px;border:1px solid #d6b893;border-radius:15px;background:linear-gradient(#fffcf8,#eee0cc);box-shadow:0 5px 12px #4531232a;font-size:20px;color:#67472c;z-index:7}
+.tooltray .color{width:21px;height:21px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #ae967a}
+.hidden{display:none}
+.cover{position:relative;display:grid;place-items:center;flex:1;min-height:770px;border-radius:10px;background:radial-gradient(ellipse at 60% 25%,#91623f8a,transparent 55%),repeating-linear-gradient(13deg,#fff1 0 1px,transparent 1px 7px),linear-gradient(130deg,#5a392b,#281811);box-shadow:inset 0 0 60px #140a08}
+.cover::before{content:'';position:absolute;inset:28px;border:2px double #c9a67496;border-radius:12px}
+.cover .big{font:italic clamp(64px,8vw,120px)/.95 Georgia,serif;text-align:center;color:#efd7ad;text-shadow:0 3px 6px #1d100c}
+.cover .detail{text-align:center;color:#d5b38b;font:12px Georgia,serif;letter-spacing:6px;margin:20px}
+.strap{position:absolute;right:1%;width:65px;height:180px;background:linear-gradient(90deg,#351e17,#805239,#3c241c);border:2px solid #9e7853;border-radius:11px}
+.strap::after{content:'';display:block;margin:70px auto;width:35px;height:35px;border-radius:50%;background:radial-gradient(circle,#af854b 10%,#edc992 25%,#6d4928 47%,#d5b277 60%)}
+.note{max-width:1000px;margin:16px auto;color:#f4e2c6;text-align:center;font:12px/1.5 system-ui,sans-serif}
+@media(max-width:1130px){.sidebar{width:190px;flex-basis:190px;padding:37px 14px}.menu button{font-size:13px;padding:9px}.columns{grid-template-columns:1fr 1.2fr}.columns .column:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.paper{padding-left:35px}.paperstack{margin-right:25px}}
+@media(max-width:760px){.tablet{padding:23px 10px 13px;border-radius:28px}.binder{display:block}.sidebar{width:100%;padding:16px;display:flex;justify-content:space-between;gap:20px;align-items:center}.logo{font-size:23px}.menu{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end}.menu button{font-size:12px;padding:6px 8px}.sublogo{display:none}.paperstack{margin:8px 19px 18px 18px}.paper{padding:25px 22px 105px 35px}.columns{grid-template-columns:1fr}.columns .column:last-child{grid-column:auto;grid-template-columns:1fr}.rings{left:-17px;width:42px}.ring{height:23px;border-width:5px}.monthgrid{grid-template-columns:1fr}.cell{min-height:66px}.mini-event{font-size:9px}.page-title{font-size:40px}.cover{min-height:550px}}
+@media(max-width:480px){.status{font-size:10px}.status a{font-size:10px}.menu button{font-size:10px}.tabs{display:none}.paperstack{margin-right:9px}.paper{padding-left:24px;padding-right:14px}.tooltray{gap:6px;font-size:15px}.tooltray .color{width:15px;height:15px}}
+</style></head>
+<body><header class="status"><div><strong>ENZOS PLANNER DESIGN STUDIO</strong> · A safe, separate visual prototype</div><a href="./">← Working app</a></header>
+<nav class="modes"><button data-mode="today" class="sel">Daily</button><button data-mode="month">Monthly</button><button data-mode="cover">Leather cover</button></nav>
+<main class="viewport"><div class="tablet"><section class="binder">
+<div class="sidebar"><div><div class="logo">Enzos<br>Planner</div><div class="sublogo">THE PERSONAL EDITION</div></div><div class="menu"><button data-mode="today" class="active">◉ Today</button><button data-mode="month">▦ Month</button><button disabled>◇ Fitness</button><button disabled>✧ School</button></div></div>
+<div class="paperstack" id="pages"><div class="rings"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i></div><div class="tabs"><span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div>
+<article class="paper" id="daily">
+<div class="kicker">THE DAILY EDIT</div><h1 class="page-title">Wednesday · 02</h1><div class="subtitle">Wednesday, December 2, 2026</div><div class="chips"><span>◷ 1 calendar event</span><span>◻ 3 priorities</span><span>◇ Today's movement</span></div>
+<div class="columns">
+<div class="column">
+<section class="module"><h3 class="olive">MORNING & EVENING ROUTINES</h3><div class="content"><div class="item"><i class="square"></i>Make bed</div><div class="item"><i class="square"></i>Morning skincare</div><div class="item"><i class="square"></i>Get ready and gym</div><div class="item"><i class="square"></i>Evening reset</div></div></section>
+<section class="module"><h3 class="tan">AM / PM CHECK-IN</h3><div class="content"><p>Medication tracker · private entries in real app</p><div class="item"><i class="square"></i>AM complete</div><div class="item"><i class="square"></i>PM complete</div></div></section>
+</div>
+<div class="column">
+<section class="module"><h3>YOUR SCHEDULE</h3><div class="content"><div class="event"><small>3:00 PM · school calendar</small>Example class event</div><p style="color:#826952;font-style:italic">Events keep their exact Google colors in the working app</p></div></section>
+<section class="module"><h3 class="olive">TODAY'S TOP THREE</h3><div class="content"><div class="item"><i class="square"></i>First priority</div><div class="item"><i class="square"></i>Second priority</div><div class="item"><i class="square"></i>Third priority</div></div></section>
+<section class="module"><h3 class="tan">TO-DOS & REMINDERS</h3><div class="content"><div class="item"><i class="square"></i>Assignment</div><div class="item"><i class="square"></i>Personal reminder</div></div></section>
+</div>
+<div class="column">
+<section class="module"><h3 class="olive">SCHOOL · DEADLINES</h3><div class="content"><p>Upcoming assignments, exams and class notes</p></div></section>
+<section class="module"><h3 class="tan">TODAY'S WORKOUT</h3><div class="content"><p>Warm-ups, sets and reps open from here</p></div></section>
+<section class="module"><h3>WORK & MONEY</h3><div class="content"><p>Shift details and budget shortcuts</p></div></section>
+</div>
+</div>
+<section class="module" style="margin-top:12px"><h3 class="olive">NOTES · BRAIN DUMP · WRITING SPACE</h3><div class="content"><div class="lines"></div></div></section>
+<div class="tooltray">✎　✐　▱　╱　▣　 <i class="color" style="background:#593b2f"></i><i class="color" style="background:#9e7956"></i><i class="color" style="background:#c5a680"></i><i class="color" style="background:#667558"></i><i class="color" style="background:#a48a8f"></i>　↶</div>
+</article>
+<article class="paper hidden" id="monthly">
+<div class="kicker">THE MONTHLY EDIT</div><h1 class="page-title">December 2026</h1><div class="subtitle">Your month, carefully laid out.</div>
+<div class="monthgrid"><section><div class="month" id="calendar"></div></section><aside class="column"><section class="module"><h3 class="olive">MONTHLY GOALS</h3><div class="content"><div class="item"><i class="square"></i>School</div><div class="item"><i class="square"></i>Movement</div><div class="item"><i class="square"></i>Personal goals</div></div></section><section class="module"><h3>IMPORTANT DATES</h3><div class="content"><p>Dec 24 · Christmas Eve</p><p>Dec 25 · Christmas Day</p><p>Dec 31 · New Year's Eve</p></div></section><section class="module"><h3 class="tan">NOTES</h3><div class="content"><div class="lines"></div></div></section></aside></div>
+<div class="rowtwo" style="margin-top:13px"><section class="module"><h3 class="olive">HABIT TRACKER</h3><div class="content"><div class="item"><i class="square"></i>Movement</div><div class="item"><i class="square"></i>Study / focus</div><div class="item"><i class="square"></i>Hydration</div></div></section><section class="module"><h3>MONTHLY NOTES</h3><div class="content"><div class="lines"></div></div></section></div>
+<div class="tooltray">✎　✐　▱　╱　▣　 <i class="color" style="background:#593b2f"></i><i class="color" style="background:#9e7956"></i><i class="color" style="background:#c5a680"></i><i class="color" style="background:#667558"></i><i class="color" style="background:#a48a8f"></i>　↶</div>
+</article></div><section class="cover hidden" id="cover"><div><div class="big">Enzos<br>Planner</div><div class="detail">THE PERSONAL EDITION</div><div class="detail">2026 — 2027</div></div><div class="strap"></div></section>
+</section></div><p class="note">Visual concept only: all example events and entries are illustrative. No real personal data, login, Google Calendar access or saved handwriting is used in this preview. Your working planner remains unchanged.</p></main>
+<script>
+const views={today:document.getElementById('daily'),month:document.getElementById('monthly'),cover:document.getElementById('cover')};
+const paperstack=document.getElementById('pages');document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{const mode=b.dataset.mode;for(const [k,el] of Object.entries(views))el.classList.toggle('hidden',k!==mode);paperstack.classList.toggle('hidden',mode==='cover');document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('sel',x.dataset.mode===mode));document.querySelectorAll('.menu [data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===mode))}));
+const d=document.getElementById('calendar');const labels=['SUN','MON','TUE','WED','THU','FRI','SAT'];labels.forEach(x=>{const el=document.createElement('div');el.className='dayname';el.textContent=x;d.append(el)});const offset=2;for(let i=0;i<35;i++){const n=i-offset+1;const el=document.createElement('div');el.className='cell'+(n<1||n>31?' off':'');if(n>=1&&n<=31){const num=document.createElement('div');num.textContent=n;el.append(num);const examples={2:['Class','blue'],8:['Study','green'],11:['Shift','pink'],16:['Appointment','blue'],24:['Christmas Eve','green'],25:['Christmas Day','green']};if(examples[n]){const tag=document.createElement('div');tag.className='mini-event '+examples[n][1];tag.textContent=examples[n][0];el.append(tag)}}d.append(el)}
+</script></body></html>
