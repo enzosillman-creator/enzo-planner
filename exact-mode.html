@@ -189,6 +189,39 @@ header button#sections-toggle{background:#e9d2b6;color:#3c291f}
  .pencilbar{bottom:4%;max-width:44%}
 }
 
+
+/* MONTH TAB VISIBILITY FIX — page and tabs have separate reserved areas. */
+.frame{overflow:visible}
+.paper{
+ left:45.3%;
+ width:46.2%;
+}
+.photo-month-tabs{
+ left:auto;
+ right:2.15%;
+ width:5.45%;
+ top:4.2%;
+ height:91.5%;
+ display:grid;
+ grid-template-rows:repeat(12,minmax(0,1fr));
+ gap:2px;
+ z-index:30;
+ overflow:visible;
+}
+.photo-month-tabs button{
+ width:100%;
+ min-width:0;
+ box-sizing:border-box;
+ font-size:clamp(9px,0.9vw,13px);
+ padding:1px;
+}
+.stage{overflow-x:auto;}
+@media(max-width:970px){
+ .frame{min-width:680px}
+ .photo-month-tabs{right:1.6%;width:6.1%}
+ .paper{width:45.6%}
+}
+
 </style>
 </head><body>
 <header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="sections-toggle" type="button">☰ Sections</button><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
