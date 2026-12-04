@@ -74,7 +74,7 @@ function gcalNote(msg){gcal.status=msg;const e=document.getElementById('gcalStat
 function gcalScript(){return new Promise((ok,bad)=>{if(window.google?.accounts?.oauth2)return ok();let x=document.createElement('script');x.src='https://accounts.google.com/gsi/client';x.onload=ok;x.onerror=()=>bad(Error('Could not load Google sign-in'));document.head.appendChild(x)})}
 async function gcalToken(){
 if(gcal.token&&gcal.expiry>Date.now()+60000)return gcal.token;
-const id=state.prefs.gcalClient||'';
+const id=state.prefs.gcalClient||'504599895041-8l67g5j8676ne67geojhln5p88vpthvo.apps.googleusercontent.com';
 if(!id.endsWith('.apps.googleusercontent.com'))throw Error('Save your OAuth Web client ID first');
 await gcalScript();
 return new Promise((ok,bad)=>{const client=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/calendar.readonly',callback:x=>{if(x.error)return bad(Error(x.error_description||x.error));gcal.token=x.access_token;gcal.expiry=Date.now()+Number(x.expires_in||3000)*1000;ok(gcal.token)},error_callback:x=>bad(Error(x.message||x.type||'Google popup closed'))});client.requestAccessToken({prompt:''})});
@@ -117,7 +117,7 @@ gcalNote('Imported '+rows.length+' events from '+included.length+' calendars wit
 }
 function gcalCard(){return card('GOOGLE CALENDAR · READ-ONLY SYNC',
 '<p class="little">Bring in school, work and personal events. Calendar and event colors come directly from Google. Your token is held only in memory, not in backups or GitHub.</p>'+
-'<form id="gcalConfig" class="inline"><input name="client" required value="'+safe(state.prefs.gcalClient||'')+'" placeholder="Google OAuth Web client ID"><button>Save ID</button></form>'+
+'<form id="gcalConfig" class="inline"><input name="client" required value="'+safe(state.prefs.gcalClient||'504599895041-8l67g5j8676ne67geojhln5p88vpthvo.apps.googleusercontent.com')+'" placeholder="Google OAuth Web client ID"><button>Save ID</button></form>'+
 '<div class="inline"><button data-action="gcalSync" class="primary">Connect & Sync</button><button data-action="gcalDisconnect">Disconnect</button></div>'+
 '<p id="gcalStatus" class="draft">'+safe(gcal.status)+'</p>'+
 '<p class="little">Setup: enable Google Calendar API; configure the OAuth consent screen and add your own Google account as a test user; create a Web application OAuth client with authorized JavaScript origin <code>https://enzosillman-creator.github.io</code>. Copy the client ID only (never a client secret). Sync is manual for now, and never edits Google.</p>'+
