@@ -50,7 +50,7 @@ function setDay(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;state.day=d;persist(
 function card(title,inner,tone=''){return '<section class="card"><div class="head '+tone+'">'+title+'</div><div class="body">'+inner+'</div></section>'}
 function evAt(d){return state.events.filter(x=>x.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''))}
 function taskAt(d){return state.tasks.filter(x=>x.date<=d&&!x.done||x.date===d).sort((a,b)=>a.date.localeCompare(b.date))}
-function swatch(e){return state.calendarColors[e.calendar]||e.color||({work:'#a56d4c',school:'#667b63',money:'#a88c4c',other:'#87776a'}[e.type]||'#87776a')}
+function swatch(e){return (e.source==='gcal'&&e.color)||state.calendarColors[e.calendar]||e.color||({work:'#a56d4c',school:'#667b63',money:'#a88c4c',other:'#87776a'}[e.type]||'#87776a')}
 function eventHTML(e){return '<div class="event" style="--event-color:'+safe(swatch(e))+'"><small>'+safe(e.time||'All day')+' · '+safe(e.calendar||e.type||'Other')+'</small>'+safe(e.title)+'</div>'}
 function check(key,text){return '<label class="task"><input type="checkbox" data-check="'+safe(key)+'" '+(state.checks[key]?'checked':'')+'><span>'+safe(text)+'</span></label>'}
 function eventForm(){return '<form id="addEvent" class="inline"><input name="title" required placeholder="Add event or shift"><input type="time" name="time"><select name="type"><option value="work">Work</option><option value="school">School</option><option value="other">Other</option><option value="money">Money</option></select><button>Add</button></form>'}
