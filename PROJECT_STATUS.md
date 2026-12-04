@@ -4,6 +4,7 @@
 - Today, week, month and year calendar views (December 2026 and all of 2027 supported)
 - Tasks, Top 3, automatic overdue rollover, local event entry
 - A dedicated handwriting canvas attached to each selected date, with pen/highlighter/eraser/undo
+- NEW: universal transparent ink overlay on every view with Tap / Write / Highlight / Erase, undo and page-specific persistence. Daily ink follows the exact date; monthly and weekly ink follow their period. App changes need iPad testing.
 - Day-linked gym navigation with a return to the originating view
 - Course list, notes, private care/income notes, restock entry, basic medication checklist
 - Manual .ics import with UID-based duplicate prevention
@@ -14,7 +15,7 @@
 - Google OAuth and live or two-way Google Calendar synchronization, exact Google calendar colors
 - Automatic cross-device data sync and cloud backups
 - Full editing of course syllabus attachments and detailed records
-- Movable sticker/index-card assets and full in-place page annotations
+- Movable sticker/index-card assets (universal handwriting overlay added but not yet tested with Apple Pencil on iPad)
 - Dedicated gym workout sets/reps UI imported from the private legacy planner
 - Automated schedule conflict detection
 
