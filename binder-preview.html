@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#35221d"><title>Enzos Planner · Leather Binder Design Preview</title>
+<style>
+:root{--leather:#4a3027;--dark:#271b17;--gold:#caa77a;--paper:#faf5e8;--ink:#423629;--line:#d9c9ae;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#88705b 0%,#48362d 38%,#261c18 100%);font-family:system-ui,-apple-system,sans-serif;color:var(--ink)}button{font:inherit;cursor:pointer}
+.top{padding:15px clamp(15px,4vw,54px);background:#201611da;border-bottom:1px solid #ab8762;color:#faefd9;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.top strong{font:italic 23px var(--serif);letter-spacing:.3px}.top .small{font-size:11px;letter-spacing:1.5px;color:#d1b998}
+.top a{color:#f8edda;text-decoration:none;border:1px solid #8f6d51;border-radius:7px;padding:8px 12px;font-size:12px}
+.status{background:#f4e7d0;color:#59422f;padding:11px clamp(15px,4vw,54px);font-size:12px;text-align:center}
+.controls{display:flex;justify-content:center;gap:9px;margin:23px 0 12px}
+.controls button{background:#e8d3b4;color:#4c3025;padding:9px 16px;border:1px solid #b99467;border-radius:4px;box-shadow:0 3px 8px #10080766}
+.controls button.active{background:#4d3023;color:#fff6e8;box-shadow:inset 0 1px #a17d5e}
+.scene{max-width:1550px;margin:auto;padding:16px clamp(15px,4vw,64px) 70px;perspective:1500px}
+.binder{position:relative;min-height:755px;padding:28px 34px;background:
+radial-gradient(ellipse at 8% 3%,#ad80584b,transparent 50%),
+repeating-linear-gradient(11deg,#fff1 0 1px,#0000 1px 5px),
+repeating-linear-gradient(91deg,#fff1 0 1px,#0000 1px 7px),
+linear-gradient(135deg,#674737,#39241d 65%,#2d1c17);
+border:3px solid #26150f;border-radius:24px 18px 18px 24px;
+box-shadow:inset 1px 2px 2px #bf98708f,inset -8px -8px 20px #160a064f,0 20px 35px #120a08ab,0 35px 65px #120a0894}
+.binder::before{content:"";position:absolute;inset:10px;border:1px dashed #c19b6a83;border-radius:17px;pointer-events:none}
+.binder::after{content:"";position:absolute;left:24px;right:27px;bottom:13px;height:8px;background:linear-gradient(#c7af8f,#fae8c8,#917a64);border-radius:0 0 9px 9px;box-shadow:0 4px 4px #1b110d99}
+.spread{height:100%;min-height:690px;display:grid;grid-template-columns:1fr 1fr;position:relative;z-index:1;border-radius:7px;box-shadow:0 1px 0 1px #e9dcc7,0 5px 0 #c2aa89,0 9px 0 #a38970,0 16px 20px #1a0d0b99}
+.page{position:relative;min-height:690px;padding:37px clamp(20px,3vw,48px) 50px;background:
+repeating-linear-gradient(0deg,#0000 0 31px,#cfbb9e11 32px),
+linear-gradient(100deg,#f6f0e5,#fffdf5 35%,#faf4e8);
+overflow:hidden}
+.page.left{border-radius:8px 0 0 8px;padding-right:54px;box-shadow:inset -16px 0 25px #775c4336}
+.page.right{border-radius:0 8px 8px 0;padding-left:54px;box-shadow:inset 18px 0 25px #775c432d}
+.page::before{content:"";position:absolute;inset:18px 20px;border:1px solid #bf9b763f;pointer-events:none}
+.spine{position:absolute;top:0;bottom:0;left:50%;width:20px;transform:translateX(-50%);z-index:5;background:linear-gradient(90deg,#76604d5e,#ae968239,#6b534642);box-shadow:3px 0 10px #27180f22;pointer-events:none}
+.rings{position:absolute;inset:0 0;display:flex;flex-direction:column;justify-content:space-around;padding:47px 0}
+.ring{position:relative;height:48px;width:82px;left:50%;transform:translateX(-50%);border:8px solid #cbab77;border-radius:45% / 50%;background:transparent;box-shadow:inset 2px 3px 2px #fff7d9,inset -3px -2px 2px #7d5831,1px 3px 3px #624b376e,0 0 0 1px #8f6b46}
+.ring::after{content:"";position:absolute;inset:-6px;border:2px solid #e9d7ac88;border-radius:inherit}
+.tabs{position:absolute;top:95px;right:-28px;display:grid;gap:7px;z-index:2}
+.tabs span{writing-mode:vertical-rl;min-height:75px;min-width:31px;padding:9px 7px;background:linear-gradient(90deg,#c2a47b,#efdfc3);border:1px solid #9e805d;border-radius:0 7px 7px 0;box-shadow:3px 3px 6px #21130d88;font:11px var(--serif);letter-spacing:1px;text-align:center}
+.tabs .sel{background:#e5c7a3;font-weight:bold}
+.kicker{font-size:9px;font-weight:700;letter-spacing:3px;color:#987453;text-transform:uppercase}
+.page h1{font:italic clamp(38px,4.5vw,70px)/1.1 var(--serif);color:#5b3c2e;margin:14px 0 9px;letter-spacing:-2px}
+.page h1 span{color:#ad835d}
+.sub{font:12px var(--serif);color:#806b56}
+.rule{height:1px;background:linear-gradient(90deg,#b49363,transparent);margin:22px 0}
+.heading{font:12px var(--serif);letter-spacing:1.1px;color:#f6ead7;padding:10px 13px;background:#5a3a2b}
+.heading.olive{background:#67725d}.heading.tan{background:#9c7352}
+.module{border:1px solid #dbcfbc;background:#fffdf8;margin:14px 0;box-shadow:0 2px 3px #6245290e}
+.module .content{padding:14px 16px}
+.module .content p{font-size:12px;line-height:1.6;margin:5px 0;color:#5a4d40}
+.schedule{display:grid;grid-template-columns:55px 1fr;gap:7px 12px;margin:10px 0}
+.schedule .time{font:11px var(--serif);color:#8b6d51}
+.schedule .event{font-size:11px;padding:8px 9px;background:#f5eee3;border-left:4px solid #657a65}
+.event.blue{border-color:#566988}.event.gold{border-color:#b18b55}
+.lines{min-height:160px;background:repeating-linear-gradient(transparent 0 28px,#dbcdb7 29px,#fff0 30px);opacity:.9}
+.check{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eadfcd;font-size:12px;padding:8px 0}
+.box{width:15px;height:15px;border:1px solid #bc9d75;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.paper-foot{position:absolute;bottom:23px;left:40px;font:italic 12px var(--serif);color:#a68764}
+.page.right .paper-foot{left:auto;right:40px}
+.cover{min-height:695px;display:flex;align-items:center;justify-content:center;text-align:center;color:#e8cc9c;background:
+radial-gradient(ellipse at 50% 20%,#8f684e8a,transparent 60%),
+repeating-linear-gradient(9deg,#ffffff0b 0 1px,transparent 1px 7px),
+linear-gradient(135deg,#634234,#36231d);border:1px solid #9b7650;border-radius:13px;position:relative;box-shadow:inset 0 0 55px #170c097c}
+.cover::before{content:"";position:absolute;inset:21px;border:2px double #c4a272a3;border-radius:9px}
+.cover h1{font:italic clamp(50px,8vw,112px) var(--serif);margin:0;color:#efd7ae;text-shadow:0 3px 6px #1c0e08}
+.cover p{font:14px var(--serif);letter-spacing:7px;margin:18px 0}
+.cover .crest{font:48px var(--serif);margin-bottom:50px;color:#d4b182}
+.cover .strap{position:absolute;right:-28px;width:75px;height:168px;border-radius:10px;background:linear-gradient(90deg,#4e3025,#74503a,#38221b);box-shadow:0 4px 12px #190e0a;border:2px solid #a07b55}
+.cover .strap::after{content:"";display:block;width:35px;height:35px;background:radial-gradient(circle,#d8b77e 0 20%,#7c592f 25% 40%,#ceb182 50%,#876236 70%);border-radius:50%;margin:65px auto}
+.note{max-width:980px;margin:14px auto 0;text-align:center;color:#f3e2c6;font-size:12px;line-height:1.6}
+.hide{display:none}
+@media(max-width:900px){.binder{padding:15px 18px}.spread{grid-template-columns:1fr;min-height:0}.page{min-height:0;padding:28px 27px 45px!important}.page.left{border-radius:7px 7px 0 0}.page.right{border-radius:0 0 7px 7px}.spine{display:none}.ring{display:none}.page h1{font-size:52px}.tabs{right:-18px;top:25px}.tabs span{min-height:55px;min-width:21px;padding:5px 3px;font-size:9px}}
+@media(max-width:560px){.binder{padding:11px 9px}.page{padding:24px 19px 39px!important}.page::before{inset:9px}.scene{padding-left:9px;padding-right:9px}.cover{min-height:550px}.two{grid-template-columns:1fr}.tabs{display:none}.heading{font-size:11px}.page h1{font-size:43px}}
+</style></head><body>
+<header class="top"><div><strong>Enzos Planner</strong> <span class="small">— DESIGN STUDIO</span></div><a href="./">← Return to working planner</a></header>
+<div class="status"><strong>DESIGN PREVIEW ONLY</strong> · Illustrative entries · No login, calendar connection, or saved planner information is used or changed</div>
+<div class="controls"><button id="showSpread" class="active">Open binder</button><button id="showCover">Leather cover</button></div>
+<main class="scene">
+<section id="openView" class="binder"><div class="tabs"><span class="sel">Today</span><span>Week</span><span>Month</span><span>School</span><span>Fitness</span><span>Notes</span></div>
+<div class="spread"><article class="page left">
+<div class="kicker">The Daily Edit · December 2026</div><h1><span>Friday</span> · 04</h1><div class="sub">Your day, beautifully organized.</div><div class="rule"></div>
+<div class="module"><div class="heading">YOUR SCHEDULE</div><div class="content"><div class="schedule">
+<div class="time">9:00 AM</div><div class="event">Morning reset & get ready</div>
+<div class="time">11:30 AM</div><div class="event blue">Study session · example calendar event</div>
+<div class="time">4:00 PM</div><div class="event gold">Evening plans · example</div>
+</div></div></div>
+<div class="two">
+<div class="module"><div class="heading olive">TOP THREE</div><div class="content"><div class="check"><i class="box"></i>First priority</div><div class="check"><i class="box"></i>Second priority</div><div class="check"><i class="box"></i>Third priority</div></div></div>
+<div class="module"><div class="heading tan">LITTLE REMINDERS</div><div class="content"><div class="check"><i class="box"></i>Bring water</div><div class="check"><i class="box"></i>Check tomorrow</div><div class="check"><i class="box"></i>Restock list</div></div></div>
+</div>
+<div class="module"><div class="heading">PENCIL SPACE · NOTES</div><div class="content"><div class="lines"></div></div></div>
+<div class="paper-foot">Enzos Planner · your daily edit</div>
+</article><div class="spine"><div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div></div>
+<article class="page right">
+<div class="kicker">Your Personal Pages</div><h1><span>Little</span> details</h1><div class="sub">Everything you need, right where it belongs.</div><div class="rule"></div>
+<div class="module"><div class="heading olive">MOVEMENT · TODAY'S WORKOUT</div><div class="content"><p style="font:bold 15px Georgia,serif">Endurance + abs</p><div class="check"><i class="box"></i>Warm-up & mobility</div><div class="check"><i class="box"></i>Treadmill run</div><div class="check"><i class="box"></i>Abs finisher</div><p style="color:#957757;font-style:italic">Full routine opens from here →</p></div></div>
+<div class="two">
+<div class="module"><div class="heading tan">SCHOOL</div><div class="content"><p>Upcoming assignments</p><div class="lines" style="min-height:105px"></div></div></div>
+<div class="module"><div class="heading">WELLNESS</div><div class="content"><div class="check"><i class="box"></i>AM routine</div><div class="check"><i class="box"></i>PM routine</div><div class="check"><i class="box"></i>Water</div><div class="check"><i class="box"></i>Self-care</div></div></div>
+</div>
+<div class="module"><div class="heading olive">BRAIN DUMP & EXTRA WRITING ROOM</div><div class="content"><div class="lines" style="min-height:185px"></div></div></div>
+<div class="paper-foot">Personal edition · 2026—2027</div>
+</article></div></section>
+<section id="coverView" class="binder hide"><div class="cover"><div><div class="crest">✧</div><h1>Enzos<br>Planner</h1><p>THE PERSONAL EDITION</p><div style="font:italic 19px Georgia,serif;color:#cfad7e;margin-top:45px">2026 — 2027</div></div><div class="strap"></div></div></section>
+<p class="note">This is a separate visual concept, not a replacement app. Your real planner, Google Calendar, Apple Pencil handwriting, workouts, and saved data have not been modified. Preview elements and events are illustrative.</p>
+</main>
+<script>const openView=document.getElementById('openView'),coverView=document.getElementById('coverView'),spread=document.getElementById('showSpread'),cover=document.getElementById('showCover');spread.onclick=()=>{openView.classList.remove('hide');coverView.classList.add('hide');spread.classList.add('active');cover.classList.remove('active')};cover.onclick=()=>{coverView.classList.remove('hide');openView.classList.add('hide');cover.classList.add('active');spread.classList.remove('active')}</script>
+</body></html>
