@@ -1,0 +1,22 @@
+# Enzos Planner — implementation status
+
+## Working in the v0.2 public prototype
+- Today, week, month and year calendar views (December 2026 and all of 2027 supported)
+- Tasks, Top 3, automatic overdue rollover, local event entry
+- A dedicated handwriting canvas attached to each selected date, with pen/highlighter/eraser/undo
+- Day-linked gym navigation with a return to the originating view
+- Course list, notes, private care/income notes, restock entry, basic medication checklist
+- Manual .ics import with UID-based duplicate prevention
+- Local browser saving and explicit JSON export/restore
+- Installable PWA manifest and service worker
+
+## Not yet implemented
+- Google OAuth and live or two-way Google Calendar synchronization, exact Google calendar colors
+- Automatic cross-device data sync and cloud backups
+- Full editing of course syllabus attachments and detailed records
+- Movable sticker/index-card assets and full in-place page annotations
+- Dedicated gym workout sets/reps UI imported from the private legacy planner
+- Automated schedule conflict detection
+
+## Privacy and cost
+The GitHub repository is PUBLIC and contains only reusable application source code. All personal schedules, medication records, budget data, courses and diary entries must be imported locally and NEVER uploaded into this repo. No paid API or subscription required. Browser storage is device-specific. This project is a work-in-progress, not a finished replacement for the original Goodnotes notebook.
