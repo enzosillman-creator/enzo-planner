@@ -1,0 +1,18 @@
+{
+  "name": "Enzos Planner",
+  "short_name": "Enzos Planner",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f1e7",
+  "theme_color": "#3c271f",
+  "description": "Your local-first iPad planner",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
