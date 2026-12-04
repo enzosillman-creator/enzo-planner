@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#38261e"><title>Enzos Planner — Exact Leather Edition</title>
+<style>
+:root{--cream:#f5eddf;--ink:#423328;--line:#d7c6ae;--accent:#6d785b;--brown:#5f4332}*{box-sizing:border-box}
+body{margin:0;background:#251914;color:#fff4e5;font-family:Georgia,'Times New Roman',serif}
+button,input,textarea{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #b58a51;outline-offset:2px}
+header{padding:11px clamp(12px,3vw,32px);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#34251d;border-bottom:1px solid #866447}
+header strong{font:italic 24px Georgia,serif}header small{font:11px system-ui,sans-serif;color:#dbc3a7}
+.topactions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header button,header a{border:1px solid #9f7b5a;color:#f8e9d7;border-radius:7px;background:#57392c;padding:8px 11px;text-decoration:none;font:12px system-ui,sans-serif}
+.notice{padding:8px 14px;background:#eaddc9;color:#4f3c2c;font:12px system-ui,sans-serif;text-align:center}
+.stage{overflow-x:auto;overflow-y:visible;max-width:100vw;padding:10px 0 24px}
+.frame{width:min(100vw,1448px);min-width:970px;aspect-ratio:1448/1086;position:relative;margin:auto;background:#38261e}
+.frame:before{content:"";position:absolute;inset:0;background-image:url('assets/approved-binder-art.jpg');background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
+.art-missing{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center;font:14px system-ui,sans-serif;background:linear-gradient(135deg,#4e3328,#251510);color:#f7e9d4}
+.art-missing[hidden]{display:none}
+.leftnav{position:absolute;z-index:2;left:11.8%;top:20.9%;width:17.5%;bottom:12%;display:flex;flex-direction:column;gap:.7%;padding:0;background:linear-gradient(95deg,#321f19ed,#40281fe7);border:1px solid #8e694eaa;border-radius:7px}
+.leftnav button{border:0;background:transparent;color:#f7e8d0;font-size:clamp(12px,1.3vw,17px);font-family:Georgia,serif;text-align:left;padding:8px 10px;min-height:6%;border-radius:6px}
+.leftnav button.on{background:linear-gradient(#fff7e9,#e7d4b9);color:#463326;font-weight:bold}
+.paper{position:absolute;z-index:2;left:44.8%;top:14.6%;width:38.3%;height:72.1%;background:linear-gradient(90deg,#f6ecdd,#fff9ee 8%,#fcf5e9 90%);border-radius:6px 14px 13px 6px;border:1px solid #dbcbb6;box-shadow:inset 0 0 0 1px #fff8eb,inset 8px 0 15px #8c6b4a12;overflow:auto;overscroll-behavior:contain;color:var(--ink);scrollbar-width:thin}
+.paper-inner{padding:16px 22px 30px}
+.title{font:italic clamp(25px,3vw,45px)/1.05 Georgia,serif;margin:3px 0 8px;color:#543b2d}
+.kicker{font:700 9px system-ui,sans-serif;letter-spacing:2.4px;color:#96775e}
+.paper .btn{border:1px solid #c8b291;color:#563b2a;background:#fff9eb;padding:6px 9px;border-radius:5px;font:11px system-ui,sans-serif}
+.paper .btn.active{color:white;background:#624633}
+.daterow{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:8px 0 11px}
+.daterow input[type=date]{border:1px solid #d2bc9b;border-radius:5px;background:#fff9eb;color:#4a3329;max-width:136px;padding:5px;font:11px system-ui,sans-serif}
+.card{border:1px solid #d9c8ae;border-radius:5px;background:#fffaf1;margin:8px 0;overflow:hidden}
+.card h3{margin:0;padding:7px 10px;color:#fff9ed;background:#684d38;font:11px Georgia,serif;letter-spacing:1px}
+.card.olive h3{background:#667357}.card.tan h3{background:#a58160}
+.card .body{padding:9px 10px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.evt{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--c,#658069);border-radius:3px;background:#f4eadb;color:#4b3c31;font:11px/1.35 Georgia,serif;padding:6px;margin:5px 0}
+.evt small{display:block;color:#7d6b5a;font-size:9px;margin-bottom:2px}
+.task{display:flex;align-items:start;gap:7px;padding:6px 0;font:11px/1.4 Georgia,serif;border-bottom:1px solid #e5d8c6}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{accent-color:#6a7055}
+.small{font:10px/1.5 system-ui,sans-serif;color:#877363}
+.formline{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+.formline input{min-width:0;flex:1;border:1px solid #d3c0a6;border-radius:4px;background:#fffdf8;color:#49352c;font:12px Georgia,serif;padding:6px}
+textarea{width:100%;height:110px;resize:vertical;padding:8px;background:repeating-linear-gradient(#fffdf8 0 25px,#dfd1be 26px);border:1px solid #d4c0a5;color:#433529;font:12px/26px Georgia,serif}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #d8c8b0}
+.mday,.mcell{min-width:0;border-right:1px solid #decdb3;border-bottom:1px solid #decdb3}
+.mday{font:9px Georgia,serif;color:#fff3e1;background:#624633;text-align:center;padding:5px 1px}
+.mcell{border-top:0;background:#fffaf2;min-height:58px;padding:3px}
+.mcell button{border:0;background:none;color:#4d382a;padding:0 2px;font:11px Georgia,serif}
+.mcell .dot{display:inline-block;width:7px;height:7px;margin:2px;border-radius:2px;background:var(--c,#aaa);vertical-align:middle}
+.mcell.off{background:#f1e7d8}
+.pencilbar{position:absolute;z-index:5;left:49%;bottom:8%;display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:34%;background:#fff6e9ee;border:1px solid #bd9c74;border-radius:10px;padding:7px;box-shadow:0 4px 12px #2416105e}
+.pencilbar button{border:1px solid #cbb08d;border-radius:5px;background:#fffaf1;color:#453026;padding:5px 7px;font:11px system-ui,sans-serif}
+.pencilbar button.active{background:#604231;color:white}
+.pencilbar input[type=color]{height:25px;width:27px;padding:0;border:0}
+.paper.ink-on canvas{pointer-events:auto}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;touch-action:pan-y pinch-zoom}
+.page-action{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.page-action button{border:1px solid #c8b291;border-radius:4px;padding:6px 8px;background:#f9efdf;color:#634634;font:11px Georgia,serif}
+details{font:11px Georgia,serif}
+details summary{cursor:pointer;padding:7px;color:#755742}
+.modal{border:1px solid #b8936f;border-radius:12px;background:#fff9ed;color:#4b3329;width:min(430px,90vw);max-height:70vh;overflow:auto;box-shadow:0 15px 55px #0009}
+.modal::backdrop{background:#1b0f0bc0}
+.modal .inside{padding:20px}
+.modal h2{font:italic 26px Georgia,serif}
+.modal button{border:1px solid #cbb595;border-radius:5px;background:#f5e8d6;padding:7px 9px}
+.footer{margin:10px auto 28px;text-align:center;color:#ddc5a9;font:12px system-ui,sans-serif;max-width:900px;padding:0 16px}
+@media(max-width:1050px){.paper-inner{padding:13px 14px}.pencilbar{bottom:7%}}
+</style>
+</head><body>
+<header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
+<div class="notice">Separate test edition — your existing planner stays available. This page shares the browser's local entries, but does not overwrite your old handwriting.</div>
+<div class="stage"><div class="frame" id="frame"><div class="art-missing" id="missing">The exact background image has not been uploaded to GitHub yet. Your planner data is safe; use the provided artwork file to activate this edition.</div>
+<nav class="leftnav" aria-label="Planner sections" id="nav"></nav>
+<section class="paper" id="paper" aria-label="Interactive daily planner"><div class="paper-inner" id="content"></div><canvas id="ink" aria-label="Handwrite on planner page"></canvas></section>
+<div class="pencilbar" id="tools"><button data-ink="tap" class="active">☞ Tap</button><button data-ink="pen">✎ Pen</button><button data-ink="highlight">▰ Highlight</button><button data-ink="erase">⌫ Erase</button><input type="color" id="inkcolor" value="#553728" aria-label="Ink color"><button id="undo">↶</button></div>
+</div></div>
+<p class="footer">The leather, rings, index and paper edges are the actual approved artwork. Tasks, dates and Google Calendar events come from your local planner. To refresh Google events, use Full planner & Google Sync and return here.</p>
+<dialog class="modal" id="modal"><div class="inside" id="modalbody"></div><button id="closemodal">Close</button></dialog>
+<script>
+'use strict';
+const ROOT='enzos-private-v2',BASE='./',DOM=id=>document.getElementById(id);
+const escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateStr=x=>{const a=new Date(x+'T12:00:00');return a.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})};
+const move=(d,n)=>{const v=new Date(d+'T12:00:00');v.setDate(v.getDate()+n);return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0')};
+const blank=()=>({day:new Date().toISOString().slice(0,10),events:[],tasks:[],checks:{},notes:{},drawings:{},courses:[],workouts:{},prefs:{}});
+let state=blank();try{state={...state,...JSON.parse(localStorage.getItem(ROOT)||'{}')}}catch{}
+let screen='today',mode='tap',strokes=[],activeStroke=null,pencilPointer=null;
+const sections=[['today','◉ Today'],['week','▦ Week'],['month','▤ Month'],['year','▦ Year'],['school','✧ School'],['work','▣ Work'],['fitness','◇ Fitness'],['care','♡ Personal Care'],['money','$ Money'],['notes','✎ Notes'],['settings','⚙ Settings']];
+const day=()=>state.day;
+const save=()=>{try{localStorage.setItem(ROOT,JSON.stringify(state))}catch(e){alert('Local save failed. Use Private backup and check device storage.')}};
+const events=d=>state.events.filter(x=>x.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+const color=x=>x.color||state.calendarColors?.[x.calendar]||'#8a755f';
+function nav(){DOM('nav').innerHTML=sections.map(([id,label])=>'<button data-screen="'+id+'" class="'+(screen===id?'on':'')+'">'+label+'</button>').join('')}
+function card(title,body,kind=''){return '<section class="card '+kind+'"><h3>'+title+'</h3><div class="body">'+body+'</div></section>'}
+function tasklabel(t){return '<label class="task"><input type="checkbox" data-task="'+escapeHTML(t.id)+'" '+(t.done?'checked':'')+'><span>'+escapeHTML(t.title)+'</span></label>'}
+function eventbutton(e){return '<button class="evt" data-event="'+escapeHTML(e.id)+'" style="--c:'+escapeHTML(color(e))+'"><small>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</small>'+escapeHTML(e.title)+'</button>'}
+function field(key,placeholder){return '<textarea data-note="'+escapeHTML(key)+'" placeholder="'+escapeHTML(placeholder)+'">'+escapeHTML(state.notes[key]||'')+'</textarea>'}
+function datecontrol(){return '<div class="daterow"><button class="btn" data-step="-1">‹</button><input type="date" id="daypicker" value="'+escapeHTML(day())+'"><button class="btn" data-step="1">›</button><button class="btn" data-screen="today">Today view</button></div>'}
+function today(){
+const outstanding=state.tasks.filter(t=>(t.date===day()||t.date<day()&&!t.done)),done=outstanding.filter(t=>t.done).length;
+return '<div class="kicker">THE DAILY PLANNER</div><h1 class="title">'+escapeHTML(new Date(day()+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))+'</h1><p class="small">'+escapeHTML(dateStr(day()))+'</p>'+datecontrol()+
+card('YOUR SCHEDULE',events(day()).map(eventbutton).join('')||'<p class="small">No events on this day. Sync your Google Calendar using the full planner.</p>')+
+'<div class="twocol">'+
+card('TOP 3 PRIORITIES',Array.from({length:3},(_,i)=>'<input class="formline" style="width:100%;border:0;border-bottom:1px solid #dbcbb6;background:transparent;padding:7px" data-priority="'+i+'" value="'+escapeHTML(state.prefs?.['priority:'+day()+':'+i]||'')+'" placeholder="'+(i+1)+'. Priority">').join(''),'olive')+
+card('AM / PM ROUTINES',['Morning reset','Evening reset'].map((label,i)=>'<label class="task"><input type="checkbox" data-check="'+escapeHTML('photo-routine:'+day()+':'+i)+'" '+(state.checks?.['photo-routine:'+day()+':'+i]?'checked':'')+'>'+label+'</label>').join(''),'tan')+
+'</div>'+
+card('TO-DOS · '+(outstanding.length-done)+' OPEN',outstanding.map(tasklabel).join('')+
+'<form id="addtask" class="formline"><input name="title" required placeholder="Add a task"><button class="btn">Add</button></form>','olive')+
+'<div class="twocol">'+card('SCHOOL · DEADLINES',events(day()).filter(x=>x.type==='school').map(eventbutton).join('')||'<p class="small">Nothing due today.</p>')+
+card('FITNESS', '<p class="small">Open your detailed workout, sets, reps and stretches in the full planner.</p><button class="btn" data-screen="fitness">View workout →</button>','tan')+'</div>'+
+card('MEDICATION CHECK-IN',((state.meds||[]).length?(state.meds||[]).map(m=>'<label class="task"><input type="checkbox" data-check="'+escapeHTML('med:'+day()+':'+m.id)+'" '+(state.checks?.['med:'+day()+':'+m.id]?'checked':'')+'>'+escapeHTML(m.name)+' · '+escapeHTML(m.time||'confirm schedule')+'</label>').join(''):'<p class="small">Use Settings in the full planner to set up your private tracker. No doses are assumed.</p>'))+
+card('NOTES · APPLE PENCIL SPACE',field('day:'+day(),'Daily notes, reminders, brain dump…'),'olive');
+}
+function month(){
+const [year,mon]=day().split('-').map(Number),first=new Date(year,mon-1,1).getDay(),days=new Date(year,mon,0).getDate(),cells=Array.from({length:35+((first+days)>35?7:0)},(_,i)=>{const n=i-first+1;if(n<1||n>days)return '<div class="mcell off"></div>';const d=year+'-'+String(mon).padStart(2,'0')+'-'+String(n).padStart(2,'0'),es=events(d);return '<div class="mcell"><button data-date="'+d+'">'+n+'</button><div>'+es.slice(0,4).map(e=>'<span class="dot" title="'+escapeHTML(e.title)+'" style="--c:'+escapeHTML(color(e))+'"></span>').join('')+'</div></div>'}).join('');
+return '<div class="kicker">THE MONTHLY EDIT</div><h1 class="title">'+escapeHTML(new Date(year,mon-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</h1>'+datecontrol()+'<div class="month">'+['S','M','T','W','T','F','S'].map(s=>'<div class="mday">'+s+'</div>').join('')+cells+'</div>'+
+card('MONTHLY GOALS',field('month:'+day().slice(0,7),'Goals, upcoming deadlines, notes…'),'olive')+
+card('THIS MONTH',state.events.filter(e=>e.date.startsWith(day().slice(0,7))).slice(0,20).map(eventbutton).join('')||'<p class="small">No events imported.</p>');
+}
+function week(){const start=move(day(),-((new Date(day()+'T12:00:00').getDay()+6)%7));return '<div class="kicker">THE WEEKLY EDIT</div><h1 class="title">Your Week</h1>'+datecontrol()+Array.from({length:7},(_,i)=>{const d=move(start,i);return card('<button class="btn" data-date="'+d+'">'+escapeHTML(dateStr(d))+'</button>',events(d).map(eventbutton).join('')||'<p class="small">No events</p>')}).join('')+card('WEEKLY NOTES',field('week:'+start,'Weekly plans…'),'olive')}
+function fitness(){let dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(day()+'T12:00:00').getDay()],t=state.workouts[dn];return '<div class="kicker">THE FITNESS EDIT</div><h1 class="title">'+escapeHTML(dn)+' Movement</h1>'+datecontrol()+card('WORKOUT', '<p>'+escapeHTML(t?.name||'Full workout is in your main planner')+'</p><p class="small">Use the existing workout tracker for sets, warm-ups, and progress.</p><div class="page-action"><a class="btn" href="./">Open full workout planner ↗</a></div>','olive')+card('PROGRESS NOTES',field('progress:'+day(),'Weight, reps, pace or recovery notes…'))}
+function school(){return '<div class="kicker">THE SCHOOL EDIT</div><h1 class="title">School Center</h1>'+datecontrol()+card('YOUR COURSES',(state.courses||[]).map(x=>'<p>'+escapeHTML(x.code||'')+' '+escapeHTML(x.name)+'</p>').join('')||'<p class="small">Add classes and syllabi in the full planner.</p>','olive')+card('SCHOOL EVENTS',state.events.filter(e=>e.type==='school'&&e.date>=day()).slice(0,20).map(eventbutton).join('')||'<p class="small">No upcoming events.</p>')+'<a class="btn" href="./">Open class organizers ↗</a>'}
+function generic(){return '<div class="kicker">THE PERSONAL EDIT</div><h1 class="title">'+escapeHTML(sections.find(x=>x[0]===screen)?.[1].slice(2)||'Planner')+'</h1>'+datecontrol()+card('PERSONAL NOTES',field('photo:'+screen,'Notes, priorities, details…'),'olive')+'<div class="page-action"><a class="btn" href="./">Open full '+escapeHTML(screen)+' section ↗</a></div>'}
+function render(){nav();DOM('content').innerHTML=screen==='today'?today():screen==='month'?month():screen==='week'?week():screen==='fitness'?fitness():screen==='school'?school():generic();DOM('paper').scrollTop=0;loadInk()}
+function details(id){const e=state.events.find(x=>String(x.id)===id);if(!e)return;DOM('modalbody').innerHTML='<h2>'+escapeHTML(e.title)+'</h2><p>'+escapeHTML(dateStr(e.date))+'</p><p>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</p>'+(e.description?'<p>'+escapeHTML(e.description)+'</p>':'')+'<button data-date="'+escapeHTML(e.date)+'" id="modaldate">Open this date</button>';DOM('modal').showModal();DOM('modaldate').onclick=()=>{DOM('modal').close();state.day=e.date;screen='today';save();render()}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b){screen=b.dataset.screen;render();return}const d=e.target.closest('[data-date]');if(d){state.day=d.dataset.date;screen='today';save();render();return}const st=e.target.closest('[data-step]');if(st){state.day=move(day(),+st.dataset.step);save();render();return}const ev=e.target.closest('[data-event]');if(ev){details(ev.dataset.event);return}});
+document.addEventListener('change',e=>{if(e.target.id==='daypicker'&&e.target.value){state.day=e.target.value;save();render()}const ch=e.target.dataset.check;if(ch){state.checks[ch]=e.target.checked;save()}const task=e.target.dataset.task;if(task){const t=state.tasks.find(x=>String(x.id)===task);if(t){t.done=e.target.checked;save()}}});
+document.addEventListener('input',e=>{const note=e.target.dataset.note;if(note){state.notes[note]=e.target.value;save()}if(e.target.hasAttribute('data-priority')){state.prefs['priority:'+day()+':'+e.target.dataset.priority]=e.target.value;save()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='addtask')return;e.preventDefault();const v=new FormData(e.target),title=String(v.get('title')||'').trim();if(title){state.tasks.push({id:String(Date.now())+Math.random().toString(36).slice(2),title,date:day(),done:false});save();render()}});
+DOM('backup').onclick=()=>{const blob=new Blob([JSON.stringify({format:'enzos-planner-v2',data:state},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Enzos_Planner_PRIVATE_backup_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+DOM('closemodal').onclick=()=>DOM('modal').close();
+const image=new Image();image.onload=()=>DOM('missing').hidden=true;image.src='assets/approved-binder-art.jpg';
+const canvas=DOM('ink'),paper=DOM('paper'),ctx=canvas.getContext('2d');
+let inkKey='';
+function key(){return 'photo-ink:'+screen+':'+(screen==='month'?day().slice(0,7):day())}
+function loadInk(){inkKey=key();strokes=JSON.parse(JSON.stringify(state.drawings[inkKey]||[]));requestAnimationFrame(resizeCanvas)}
+function resizeCanvas(){const rect=paper.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.floor(paper.clientWidth*scale));canvas.height=Math.max(1,Math.floor(paper.scrollHeight*scale));canvas.style.height=paper.scrollHeight+'px';canvas.style.width='100%';ctx.setTransform(scale,0,0,scale,0,0);paint()}
+function paint(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);const all=[...strokes,...(activeStroke?[activeStroke]:[])];for(const s of all){if(!s.pts?.length)continue;ctx.beginPath();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=s.alpha||1;ctx.strokeStyle=s.color;ctx.lineWidth=s.width||3;s.pts.forEach((p,i)=>{if(i)ctx.lineTo(p[0]*canvas.clientWidth,p[1]*canvas.clientHeight);else ctx.moveTo(p[0]*canvas.clientWidth,p[1]*canvas.clientHeight)});if(s.pts.length===1)ctx.lineTo(s.pts[0][0]*canvas.clientWidth+.1,s.pts[0][1]*canvas.clientHeight+.1);ctx.stroke()}ctx.globalAlpha=1}
+function setInk(v){mode=v;paper.classList.toggle('ink-on',v!=='tap');document.querySelectorAll('[data-ink]').forEach(x=>x.classList.toggle('active',x.dataset.ink===mode))}
+document.querySelectorAll('[data-ink]').forEach(x=>x.onclick=()=>setInk(x.dataset.ink));
+function pt(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+canvas.addEventListener('pointerdown',e=>{if(mode==='tap'||e.pointerType==='touch')return;e.preventDefault();const p=pt(e);if(mode==='erase'){const r=canvas.getBoundingClientRect(),i=strokes.findLastIndex(s=>s.pts.some(x=>Math.hypot((x[0]-p[0])*r.width,(x[1]-p[1])*r.height)<18));if(i>=0){strokes.splice(i,1);storeInk();paint()}return}pencilPointer=e.pointerId;canvas.setPointerCapture(e.pointerId);activeStroke={pts:[p],color:DOM('inkcolor').value,width:mode==='highlight'?13:3,alpha:mode==='highlight'?.3:1};paint()});
+canvas.addEventListener('pointermove',e=>{if(!activeStroke||pencilPointer!==e.pointerId)return;e.preventDefault();activeStroke.pts.push(pt(e));paint()});
+const end=e=>{if(!activeStroke||pencilPointer!==e.pointerId)return;strokes.push(activeStroke);activeStroke=null;pencilPointer=null;storeInk();paint()};
+canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end);
+function storeInk(){state.drawings[inkKey]=strokes;save()}
+DOM('undo').onclick=()=>{if(strokes.length){strokes.pop();storeInk();paint()}};
+window.addEventListener('resize',resizeCanvas);
+window.addEventListener('storage',e=>{if(e.key===ROOT){try{state={...blank(),...JSON.parse(e.newValue||'{}')};render()}catch{}}});
+render();
+</script></body></html>
