@@ -8,11 +8,12 @@
 - Day-linked gym navigation with a return to the originating view
 - Course list, notes, private care/income notes, restock entry, basic medication checklist
 - Manual .ics import with UID-based duplicate prevention
+- Google Calendar **read-only, user-triggered** OAuth import across selected calendars, including Google event-specific and per-calendar colors. Requires a user-created Google Cloud OAuth Web Client ID, Calendar API enabled, and explicit Google consent. Tokens held in memory only. iPad authorization not yet verified.
 - Local browser saving and explicit JSON export/restore
 - Installable PWA manifest and service worker
 
 ## Not yet implemented
-- Google OAuth and live or two-way Google Calendar synchronization, exact Google calendar colors
+- True two-way Google Calendar edits, automatic/background syncing, and verified iPad OAuth flow
 - Automatic cross-device data sync and cloud backups
 - Full editing of course syllabus attachments and detailed records
 - Movable sticker/index-card assets (universal handwriting overlay added but not yet tested with Apple Pencil on iPad)
