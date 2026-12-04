@@ -138,7 +138,7 @@ header button{background:#fffaf0}
  box-shadow:0 0 0 8px #20130e18,3px 4px 0 #b89b7d,6px 8px 0 #755943,16px 20px 38px #160b08a0,inset 5px 0 11px #6b492b19;
 }
 /* Decorative painted-on rings removed; planner content and functionality unchanged. */
-#view::before{content:none}
+#view::before{content:none!important;display:none!important;background:none!important;box-shadow:none!important;filter:none!important}
 #view::after{
  content:"ENZOS  ·  PERSONAL PLANNER";
  position:absolute;right:35px;bottom:29px;pointer-events:none;
@@ -186,6 +186,9 @@ input,select,textarea{border-color:#d9c6ae;background-color:#fffcf5}
  .card>.body{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){#navigation button{transition:none}}
+/* FINAL: strictly suppress old decorative binder rings across all screen sizes. */
+#view::before,#view:before{content:none!important;display:none!important;background-image:none!important}
+
 
 </style></head><body><div id="shell"><aside><h1>Enzos Planner</h1><p>THE PERSONAL EDITION</p><nav id="navigation"></nav><p style="margin-top:25px;font-size:11px;letter-spacing:0">Private, on this device.<br>No subscription.</p></aside><main><header><button class="mobile-only" id="menu" aria-label="Open navigation">☰</button><span class="brand">Enzos Planner</span><div class="controls"><button id="prev" aria-label="Previous day">‹</button><input id="date" type="date" aria-label="Planner date"><button id="next" aria-label="Next day">›</button><span id="saveStatus" class="little">Saved locally</span><span id="calendarFreshness" class="little" aria-live="polite"></span><button id="refreshApp" title="Update to the latest version of Enzos Planner">↻ Update app</button></div></header><section id="view"></section></main></div><dialog id="event-dialog" aria-label="Calendar event details"><div class="modal-heading"><strong>EVENT DETAILS</strong><button id="close-event" aria-label="Close event details">✕</button></div><div class="modal-body" id="event-detail-body"></div></dialog><div id="pencil-bar" role="toolbar" aria-label="Page handwriting controls">
 <button id="ink-collapse" title="Minimize or expand pencil tools" aria-label="Minimize pencil toolbar">⌄ Tools</button>
