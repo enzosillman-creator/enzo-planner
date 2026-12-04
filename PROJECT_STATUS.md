@@ -2,6 +2,7 @@
 
 ## Working in the v0.2 public prototype
 - Today, week, month and year calendar views (December 2026 and all of 2027 supported)
+- NEW: Calendar events open a full detail dialog with date, time, original Google calendar color, description/location and Google link when supplied. Monthly view shows a +N more indicator instead of silently hiding extra events. Added code and syntax-checked; still needs user-device verification.
 - Tasks, Top 3, automatic overdue rollover, local event entry
 - A dedicated handwriting canvas attached to each selected date, with pen/highlighter/eraser/undo
 - NEW: universal transparent ink overlay on every view with Tap / Write / Highlight / Erase, undo and page-specific persistence. Daily ink follows the exact date; monthly and weekly ink follow their period. App changes need iPad testing.
