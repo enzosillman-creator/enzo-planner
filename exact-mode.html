@@ -252,6 +252,43 @@ header button#sections-toggle{background:#e9d2b6;color:#3c291f}
  outline:none;box-shadow:none;
 }
 
+
+/* V4 — No selection rectangles on photo-tabs, including focus and active state.
+   The tab surfaces themselves remain visible and clickable. */
+.photo-index-tabs button,
+.photo-index-tabs button:hover,
+.photo-index-tabs button:active,
+.photo-index-tabs button.active,
+.photo-index-tabs button:focus,
+.photo-index-tabs button:focus-visible{
+ border:0 !important;
+ outline:0 !important;
+ box-shadow:none !important;
+ background:transparent !important;
+ transform:none !important;
+ -webkit-tap-highlight-color:transparent;
+}
+.photo-month-tabs button,
+.photo-month-tabs button:hover,
+.photo-month-tabs button:active,
+.photo-month-tabs button.current,
+.photo-month-tabs button.current:hover,
+.photo-month-tabs button:focus,
+.photo-month-tabs button:focus-visible{
+ border:0 !important;
+ outline:0 !important;
+ box-shadow:none !important;
+ transform:none !important;
+ text-decoration:none !important;
+ -webkit-tap-highlight-color:transparent;
+ color:#4c3527;
+ background:linear-gradient(90deg,#c2a68c,#e5d1b8) !important;
+}
+.photo-month-tabs button:nth-child(3n+2){background:linear-gradient(90deg,#c9b6a0,#eee0cf) !important}
+.photo-month-tabs button:nth-child(3n){background:linear-gradient(90deg,#bea587,#e0ccb5) !important}
+.photo-month-tabs button.current{font-weight:bold;color:#37251c}
+.photo-month-tabs button:focus-visible{font-weight:bold;text-decoration:underline !important;text-underline-offset:3px !important}
+
 </style>
 </head><body>
 <header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="sections-toggle" type="button">☰ Sections</button><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
