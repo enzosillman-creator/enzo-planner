@@ -127,7 +127,7 @@ header button{background:#fffaf0}
  margin:19px auto 110px;
  max-width:1460px;
  min-height:calc(100dvh - 155px);
- padding:36px clamp(24px,3vw,50px) 95px clamp(65px,5.8vw,85px);
+ padding:36px clamp(24px,3vw,50px) 95px clamp(28px,3vw,48px);
  background:
    linear-gradient(90deg,rgba(132,100,65,.16) 0,rgba(132,100,65,.07) 25px,transparent 60px),
    repeating-linear-gradient(0deg,transparent 0 42px,rgba(202,175,141,.035) 43px 44px),
@@ -137,18 +137,8 @@ header button{background:#fffaf0}
  border-radius:7px 18px 18px 7px;
  box-shadow:0 0 0 8px #20130e18,3px 4px 0 #b89b7d,6px 8px 0 #755943,16px 20px 38px #160b08a0,inset 5px 0 11px #6b492b19;
 }
-#view::before{
- content:"";position:absolute;left:-19px;top:54px;bottom:54px;width:34px;
- pointer-events:none;z-index:4;
- background:
-   radial-gradient(ellipse 14px 17px at 50% 8%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%),
-   radial-gradient(ellipse 14px 17px at 50% 25%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%),
-   radial-gradient(ellipse 14px 17px at 50% 42%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%),
-   radial-gradient(ellipse 14px 17px at 50% 59%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%),
-   radial-gradient(ellipse 14px 17px at 50% 76%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%),
-   radial-gradient(ellipse 14px 17px at 50% 93%,transparent 43%,#785329 51%,#f2d59a 63%,#a87b3e 74%,transparent 82%);
- filter:drop-shadow(2px 2px 2px #59351765);
-}
+/* Decorative painted-on rings removed; planner content and functionality unchanged. */
+#view::before{content:none}
 #view::after{
  content:"ENZOS  ·  PERSONAL PLANNER";
  position:absolute;right:35px;bottom:29px;pointer-events:none;
@@ -180,15 +170,15 @@ input,select,textarea{border-color:#d9c6ae;background-color:#fffcf5}
 .day.selected{background:#f4e6cf}
 .course-tabs button.active{background:linear-gradient(100deg,#624333,#412b23);color:#fff5e8}
 @media(max-width:1100px){
- #view{margin:12px 15px 95px;padding:26px 22px 82px 58px}
+ #view{margin:12px 15px 95px;padding:26px 22px 82px 25px}
 }
 @media(max-width:770px){
- #view{margin:9px 10px 88px;padding:22px 15px 78px 40px;border-left-width:7px}
+ #view{margin:9px 10px 88px;padding:22px 15px 78px 18px;border-left-width:7px}
  #view::before{left:-15px;width:28px}
  .card>.body{padding:13px}
 }
 @media(max-width:570px){
- #view{margin:8px 6px 100px;padding:20px 10px 65px 22px;border-left-width:5px}
+ #view{margin:8px 6px 100px;padding:20px 10px 65px 12px;border-left-width:5px}
  #view::before{left:-11px;top:35px;bottom:35px;width:21px;opacity:.83}
  #view::after{right:14px;bottom:17px;font-size:7px;letter-spacing:1.5px}
  header{background:#f3e8d7}
