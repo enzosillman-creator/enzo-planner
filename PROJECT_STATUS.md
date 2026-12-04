@@ -38,3 +38,6 @@ Replaced glitchy manual pointermove window.scrollBy handling with Safari-native 
 
 ## Visual update v0.8 — espresso leather binder
 A CSS-only visual theme adds espresso leather backdrop and stitched sidebar, warm cream paper, decorative brass ring spine, serif titles, vintage folder tabs and refined borders. No JavaScript application/data logic or storage keys changed. Handwriting and Google Calendar code preserved. Actual iPad visual regression testing still needed. Git history allows rolling back the visual commit if needed.
+
+## Exact artwork edition (separate)
+`exact-mode.html` is a standalone image-backed, interactive leather edition, built to use the approved user artwork at `assets/approved-binder-art.jpg`. It reads the same on-device `enzos-private-v2` data as the live `index.html`, supports live local events/tasks/notes/date navigation, and keeps its Pencil annotations separate under `photo-ink:*` keys. It DOES NOT replace the main app or handle direct Google OAuth; use the original Settings page for syncing. The artwork binary is not in this repo until deliberately uploaded to `assets/approved-binder-art.jpg` through GitHub; without it, the exact-edition page displays an asset-missing message. No claim of finished deployment or real-device testing before the asset exists.
