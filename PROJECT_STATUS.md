@@ -35,3 +35,6 @@ Added compact/collapsible tool palette, saved pen colors, pen, translucent highl
 
 ## Pencil scroll fix v0.7
 Replaced glitchy manual pointermove window.scrollBy handling with Safari-native touch panning (touch-action: pan-y pinch-zoom). Touch pointers no longer call preventDefault or pointer capture; pen pointer behavior unchanged. Requires iPad testing, with fallbacks subject to browser support.
+
+## Visual update v0.8 — espresso leather binder
+A CSS-only visual theme adds espresso leather backdrop and stitched sidebar, warm cream paper, decorative brass ring spine, serif titles, vintage folder tabs and refined borders. No JavaScript application/data logic or storage keys changed. Handwriting and Google Calendar code preserved. Actual iPad visual regression testing still needed. Git history allows rolling back the visual commit if needed.
