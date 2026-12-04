@@ -32,3 +32,6 @@ Each class now has its own editable profile, note areas, assignments/exams synce
 
 ## Pencil tools v0.6
 Added compact/collapsible tool palette, saved pen colors, pen, translucent highlighter, eraser, undo, line/rectangle/oval shape tools, hold a nearly straight stroke to snap, and manual finger scrolling over the writing canvas. Gesture behavior requires physical iPad testing. Browser-based app cannot receive Apple's native Pencil hardware double-tap events; native PencilKit app needed for that. Existing per-page strokes preserved.
+
+## Pencil scroll fix v0.7
+Replaced glitchy manual pointermove window.scrollBy handling with Safari-native touch panning (touch-action: pan-y pinch-zoom). Touch pointers no longer call preventDefault or pointer capture; pen pointer behavior unchanged. Requires iPad testing, with fallbacks subject to browser support.
