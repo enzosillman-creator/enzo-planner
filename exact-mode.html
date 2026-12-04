@@ -98,17 +98,86 @@ details summary{cursor:pointer;padding:7px;color:#755742}
 .modal button{border:1px solid #cbb595;border-radius:5px;background:#f5e8d6;padding:7px 9px}
 .footer{margin:10px auto 28px;text-align:center;color:#ddc5a9;font:12px system-ui,sans-serif;max-width:900px;padding:0 16px}
 @media(max-width:1050px){.paper-inner{padding:13px 14px}.pencilbar{bottom:7%}}
+
+/* V3: CROP TO THE ACTUAL BINDER; NO TABLET, DESK, OR APPLE PENCIL FRAME.
+   The single original photograph remains the only leather/ring imagery. */
+body{background:#34251d}
+.stage{max-width:100%;padding:0;overflow-x:auto;overflow-y:visible;background:#34251d}
+.frame{
+ width:min(100vw,1480px);min-width:850px;aspect-ratio:1159/855;
+ position:relative;margin:auto;background:#39261f;
+}
+.frame:before{
+ background-image:url('assets/approved-binder-art.jpg');
+ background-size:124.94% 127.02%;
+ background-position:44.3% 51%;
+ background-repeat:no-repeat;
+}
+.leftnav{display:none!important}
+.photo-index-tabs{
+ position:absolute;z-index:8;left:26.55%;top:6.65%;width:8.6%;height:69.3%;
+ display:grid;grid-template-rows:repeat(8,minmax(0,1fr));
+}
+.photo-index-tabs button{
+ border:0;background:transparent;border-radius:4px;min-width:0;cursor:pointer;
+ font:0/0 sans-serif;color:transparent;touch-action:manipulation;
+}
+.photo-index-tabs button:hover,.photo-index-tabs button:focus-visible{
+ outline:2px solid #d0ac76;outline-offset:-2px;background:#e3c59633
+}
+.photo-index-tabs button.active{box-shadow:inset 0 0 0 1px #fff4dc80}
+.photo-month-tabs{
+ left:94.0%;top:4.35%;height:92.8%;width:3.35%;z-index:9;
+}
+.photo-month-tabs button.current{box-shadow:inset 0 0 0 1px #d3af7f}
+.paper{
+ left:45.30%;top:3.55%;width:47.0%;height:92.6%;
+ border:0;border-radius:9px 17px 17px 7px;
+ background:linear-gradient(90deg,#f2e7d5ed,#fff9eef8 7%,#fcf6eafb 90%);
+ box-shadow:inset 7px 0 16px #5e45200f,0 0 0 1px #d7bea078;
+}
+.paper-inner{padding:clamp(12px,1.7vw,24px) clamp(13px,2.0vw,28px) 60px}
+.pencilbar{
+ left:50.2%;bottom:4.3%;max-width:40%;padding:6px 8px;gap:4px;
+ box-shadow:0 3px 8px #24161040;
+}
+.pencilbar button{font-size:10px}
+.quick-index{position:absolute;z-index:9;left:4.0%;top:4.6%;width:21%;height:5%;background:transparent;border:0;cursor:pointer}
+.quick-index:focus-visible{outline:3px solid #edc58e}
+.section-drawer[hidden]{display:none}
+.section-drawer{
+ position:fixed;z-index:40;inset:0;background:#1c130f95;display:flex;
+ justify-content:flex-end;align-items:stretch;font:14px system-ui,sans-serif;
+}
+.drawer-panel{
+ background:linear-gradient(110deg,#f8ecdd,#fffaf1);width:min(365px,90vw);
+ box-shadow:-8px 0 35px #1c100d87;overflow-y:auto;color:#493327;padding:18px;
+}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid #d6bda1}
+.drawer-head strong{font:italic 25px Georgia,serif}
+.drawer-head button,.drawer-list button{color:#51392b;background:#fffaf0;border:1px solid #d9bfa0;border-radius:7px;padding:9px;cursor:pointer}
+.drawer-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.drawer-list button{text-align:left;font:13px Georgia,serif}
+.drawer-list button.active{background:#654532;color:#fff6eb}
+header button#sections-toggle{background:#e9d2b6;color:#3c291f}
+@media(max-width:970px){
+ .frame{min-width:850px}
+ .paper-inner{padding:10px 13px 50px}
+ .pencilbar{bottom:4%;max-width:44%}
+}
+
 </style>
 </head><body>
-<header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
+<header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="sections-toggle" type="button">☰ Sections</button><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
 <div class="notice">Separate test edition — your existing planner stays available. This page shares the browser's local entries, but does not overwrite your old handwriting.</div>
 <div class="stage"><div class="frame" id="frame"><div class="art-missing" id="missing">The exact background image has not been uploaded to GitHub yet. Your planner data is safe; use the provided artwork file to activate this edition.</div>
-<nav class="leftnav" aria-label="Planner sections" id="nav"></nav>
+<nav class="leftnav" aria-label="Planner sections" id="nav"></nav><button id="quick-index" class="quick-index" aria-label="Open planner sections" title="All planner sections"></button><nav id="photoIndexTabs" class="photo-index-tabs" aria-label="Photographed index tabs"></nav>
 <nav class="photo-month-tabs" id="photoMonthTabs" aria-label="Photographed binder month tabs"></nav>
 <section class="paper" id="paper" aria-label="Interactive daily planner"><div class="paper-inner" id="content"></div><canvas id="ink" aria-label="Handwrite on planner page"></canvas></section>
 <div class="pencilbar" id="tools"><button data-ink="tap" class="active">☞ Tap</button><button data-ink="pen">✎ Pen</button><button data-ink="highlight">▰ Highlight</button><button data-ink="erase">⌫ Erase</button><input type="color" id="inkcolor" value="#553728" aria-label="Ink color"><button id="undo">↶</button></div>
 </div></div>
-<p class="footer">The leather, rings, index and paper edges are the actual approved artwork. The month tabs on the right are now clickable. Tasks, dates and Google Calendar events come from your local planner. To refresh Google events, use Full planner & Google Sync and return here.</p>
+<div id="sectionDrawer" class="section-drawer" hidden><div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Planner sections"><div class="drawer-head"><strong>Enzos Planner · Sections</strong><button id="closeDrawer" type="button">✕</button></div><nav id="drawer-list" class="drawer-list" aria-label="All planner sections"></nav><p class="small" style="margin-top:22px">Select any section. The photographed index and month tabs also work directly.</p></div></div>
+<p class="footer">The actual approved binder artwork is cropped to the planner alone. Tap the photographed index tabs, the month tabs, or Sections to navigate. The month tabs on the right are now clickable. Tasks, dates and Google Calendar events come from your local planner. To refresh Google events, use Full planner & Google Sync and return here.</p>
 <dialog class="modal" id="modal"><div class="inside" id="modalbody"></div><button id="closemodal">Close</button></dialog>
 <script>
 'use strict';
@@ -124,7 +193,11 @@ const day=()=>state.day;
 const save=()=>{try{localStorage.setItem(ROOT,JSON.stringify(state))}catch(e){alert('Local save failed. Use Private backup and check device storage.')}};
 const events=d=>state.events.filter(x=>x.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const color=x=>x.color||state.calendarColors?.[x.calendar]||'#8a755f';
-function nav(){DOM('nav').innerHTML=sections.map(([id,label])=>'<button data-screen="'+id+'" class="'+(screen===id?'on':'')+'">'+label+'</button>').join('');DOM('photoMonthTabs').innerHTML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((label,i)=>'<button type="button" data-photo-month="'+(i+1)+'" aria-label="Open '+label+' monthly planner" title="Open '+label+'" class="'+(screen==='month'&&Number(day().slice(5,7))===i+1?'current':'')+'"></button>').join('')}
+function nav(){
+ DOM('nav').innerHTML='';
+ DOM('drawer-list').innerHTML=sections.map(([id,label])=>'<button type="button" data-screen="'+id+'" class="'+(screen===id?'active':'')+'">'+label+'</button>').join('');
+ DOM('photoIndexTabs').innerHTML=[['year','Year at a glance'],['month','Monthly plans'],['week','Weekly plans'],['today','Daily plans'],['notes','Goals & notes'],['school','Projects & school'],['care','Trackers & care'],['settings','Resources & settings']].map(([id,label])=>'<button type="button" data-screen="'+id+'" title="'+label+'" aria-label="'+label+'" class="'+(screen===id?'active':'')+'"></button>').join('');
+ DOM('photoMonthTabs').innerHTML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((label,i)=>'<button type="button" data-photo-month="'+(i+1)+'" aria-label="Open '+label+' monthly planner" title="Open '+label+'" class="'+(screen==='month'&&Number(day().slice(5,7))===i+1?'current':'')+'"></button>').join('')}
 function card(title,body,kind=''){return '<section class="card '+kind+'"><h3>'+title+'</h3><div class="body">'+body+'</div></section>'}
 function tasklabel(t){return '<label class="task"><input type="checkbox" data-task="'+escapeHTML(t.id)+'" '+(t.done?'checked':'')+'><span>'+escapeHTML(t.title)+'</span></label>'}
 function eventbutton(e){return '<button class="evt" data-event="'+escapeHTML(e.id)+'" style="--c:'+escapeHTML(color(e))+'"><small>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</small>'+escapeHTML(e.title)+'</button>'}
@@ -157,10 +230,16 @@ function school(){return '<div class="kicker">THE SCHOOL EDIT</div><h1 class="ti
 function generic(){return '<div class="kicker">THE PERSONAL EDIT</div><h1 class="title">'+escapeHTML(sections.find(x=>x[0]===screen)?.[1].slice(2)||'Planner')+'</h1>'+datecontrol()+card('PERSONAL NOTES',field('photo:'+screen,'Notes, priorities, details…'),'olive')+'<div class="page-action"><a class="btn" href="./">Open full '+escapeHTML(screen)+' section ↗</a></div>'}
 function render(){nav();DOM('content').innerHTML=screen==='today'?today():screen==='month'?month():screen==='week'?week():screen==='fitness'?fitness():screen==='school'?school():generic();DOM('paper').scrollTop=0;loadInk()}
 function details(id){const e=state.events.find(x=>String(x.id)===id);if(!e)return;DOM('modalbody').innerHTML='<h2>'+escapeHTML(e.title)+'</h2><p>'+escapeHTML(dateStr(e.date))+'</p><p>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</p>'+(e.description?'<p>'+escapeHTML(e.description)+'</p>':'')+'<button data-date="'+escapeHTML(e.date)+'" id="modaldate">Open this date</button>';DOM('modal').showModal();DOM('modaldate').onclick=()=>{DOM('modal').close();state.day=e.date;screen='today';save();render()}}
-document.addEventListener('click',e=>{const monthTab=e.target.closest('[data-photo-month]');if(monthTab){const m=Number(monthTab.dataset.photoMonth),year=Number(day().slice(0,4)),current=Number(day().slice(5,7));const toYear=(current===12&&m<12)?year+1:year;state.day=toYear+'-'+String(m).padStart(2,'0')+'-01';screen='month';save();render();return}const b=e.target.closest('[data-screen]');if(b){screen=b.dataset.screen;render();return}const d=e.target.closest('[data-date]');if(d){state.day=d.dataset.date;screen='today';save();render();return}const st=e.target.closest('[data-step]');if(st){state.day=move(day(),+st.dataset.step);save();render();return}const ev=e.target.closest('[data-event]');if(ev){details(ev.dataset.event);return}});
+document.addEventListener('click',e=>{const monthTab=e.target.closest('[data-photo-month]');if(monthTab){const m=Number(monthTab.dataset.photoMonth),year=Number(day().slice(0,4)),current=Number(day().slice(5,7));const toYear=(current===12&&m<12)?year+1:year;state.day=toYear+'-'+String(m).padStart(2,'0')+'-01';screen='month';save();render();return}const b=e.target.closest('[data-screen]');if(b){screen=b.dataset.screen;closeDrawer();render();return}const d=e.target.closest('[data-date]');if(d){state.day=d.dataset.date;screen='today';save();render();return}const st=e.target.closest('[data-step]');if(st){state.day=move(day(),+st.dataset.step);save();render();return}const ev=e.target.closest('[data-event]');if(ev){details(ev.dataset.event);return}});
 document.addEventListener('change',e=>{if(e.target.id==='daypicker'&&e.target.value){state.day=e.target.value;save();render()}const ch=e.target.dataset.check;if(ch){state.checks[ch]=e.target.checked;save()}const task=e.target.dataset.task;if(task){const t=state.tasks.find(x=>String(x.id)===task);if(t){t.done=e.target.checked;save()}}});
 document.addEventListener('input',e=>{const note=e.target.dataset.note;if(note){state.notes[note]=e.target.value;save()}if(e.target.hasAttribute('data-priority')){state.prefs['priority:'+day()+':'+e.target.dataset.priority]=e.target.value;save()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='addtask')return;e.preventDefault();const v=new FormData(e.target),title=String(v.get('title')||'').trim();if(title){state.tasks.push({id:String(Date.now())+Math.random().toString(36).slice(2),title,date:day(),done:false});save();render()}});
+function openDrawer(){DOM('sectionDrawer').hidden=false;DOM('closeDrawer').focus()}
+function closeDrawer(){DOM('sectionDrawer').hidden=true}
+DOM('sections-toggle').onclick=openDrawer;DOM('quick-index').onclick=openDrawer;DOM('closeDrawer').onclick=closeDrawer;
+DOM('sectionDrawer').addEventListener('click',e=>{if(e.target===DOM('sectionDrawer'))closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
 DOM('backup').onclick=()=>{const blob=new Blob([JSON.stringify({format:'enzos-planner-v2',data:state},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Enzos_Planner_PRIVATE_backup_'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 DOM('closemodal').onclick=()=>DOM('modal').close();
 const image=new Image();image.onload=()=>DOM('missing').hidden=true;image.src='assets/approved-binder-art.jpg';
