@@ -12,7 +12,7 @@ h2{font:normal clamp(32px,4vw,54px) Georgia,serif;margin:4px 0}h2 em{font-weight
 
 /* Universal Apple Pencil layer: floating toolbar and transparent page ink */
 #view{position:relative}
-#page-ink{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none;touch-action:none}
+#page-ink{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none;touch-action:pan-y pinch-zoom}
 body.ink-active #page-ink{pointer-events:auto;cursor:crosshair}
 #pencil-bar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;border:1px solid #c6a889;background:#fffaf2ed;backdrop-filter:blur(12px);box-shadow:0 5px 24px #34231b44;padding:8px;border-radius:13px;max-width:calc(100vw - 20px)}
 #pencil-bar button{padding:7px 10px;font-size:12px}
@@ -47,7 +47,7 @@ body.ink-active #page-ink{pointer-events:auto;cursor:crosshair}
 #ink-swatches{display:flex;gap:3px;align-items:center}
 #ink-swatches button{width:27px;height:27px;min-width:27px;padding:0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ad957c}
 #ink-swatches button.active{outline:2px solid #503528;outline-offset:1px}
-#page-ink{touch-action:none}
+#page-ink{touch-action:pan-y pinch-zoom}
 @media(max-width:570px){#pencil-bar:not(.collapsed){max-height:150px;overflow-y:auto}}
 /* Course hubs and workout details */
 .course-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 17px;scrollbar-width:thin}
@@ -92,7 +92,7 @@ const split=['Recovery / flexible','Back + biceps + abs','Flexible / rest','Legs
 const storage='enzos-private-v2';const blank=()=>({version:2,day:today(),events:[],tasks:[],notes:{},drawings:{},checks:{},prefs:{},courses:[],workouts:{},meds:[],restocks:[],budget:{},calendarColors:{},drafts:{}});
 let state=blank(),view='today',lastPage='today',pencilMode='pen',strokes=[],stroke=null,canvas=null,context=null,saveTimer;
 let pageInkMode='tap',pageInk=null,pageInkContext=null,pageInkStrokes=[],pageInkStroke=null,pageInkKey='',pageInkFrame=0;
-let inkTouchPointers=new Map(),inkHoldTimer=null,inkActivePointer=null;
+let inkHoldTimer=null,inkActivePointer=null;
 const inkDefaultColors=['#51372b','#111827','#466b8c','#a56b4c','#64836a','#9a6681','#ebca55'];
 try{const x=JSON.parse(localStorage.getItem(storage));if(x&&typeof x==='object')state={...blank(),...x}}catch{}
 const D=()=>state.day;
@@ -307,7 +307,7 @@ function pageInkSyncToolbar(){
    const b=document.getElementById(id);if(b)b.classList.toggle('active',pageInkMode===mode);
  }
  const n=document.getElementById('ink-mode-note');
- if(n)n.textContent=pageInkMode==='tap'?'Tap for navigation':'Apple Pencil draws · finger scrolls · hold a line to straighten';
+ if(n)n.textContent=pageInkMode==='tap'?'Tap for navigation':'Apple Pencil writes · fingers scroll naturally · hold to straighten';
  const bar=document.getElementById('pencil-bar');
  bar.classList.toggle('collapsed',!!state.prefs.inkCollapsed);
  document.getElementById('ink-collapse').textContent=state.prefs.inkCollapsed?'✎ Tools':'⌄ Tools';
@@ -362,7 +362,7 @@ function inkCoords(e){
  return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
 }
 function attachPageInk(){
- pageInkKey=inkScope();pageInkStroke=null;inkActivePointer=null;inkTouchPointers.clear();
+ pageInkKey=inkScope();pageInkStroke=null;inkActivePointer=null;
  pageInkStrokes=JSON.parse(JSON.stringify(state.drawings['overlay:'+pageInkKey]||[]));
  const holder=$('#view');if(!holder)return;
  pageInk=document.createElement('canvas');pageInk.id='page-ink';pageInk.setAttribute('aria-label','Handwriting overlay '+pageInkKey);holder.appendChild(pageInk);
@@ -380,11 +380,9 @@ function attachPageInk(){
  // Manual pan is used because a full-page canvas must block native touch gestures for pen accuracy.
  pageInk.addEventListener('pointerdown',e=>{
   if(pageInkMode==='tap')return;
-  if(e.pointerType==='touch'){
-    e.preventDefault();inkTouchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    try{pageInk.setPointerCapture(e.pointerId)}catch{}
-    return;
-  }
+  // Let WebKit handle touch panning with native momentum instead of
+  // manually scrollBy() on every pointermove. Only Pencil/mouse draws.
+  if(e.pointerType==='touch')return;
   if(inkActivePointer!==null)return;
   inkActivePointer=e.pointerId;e.preventDefault();
   const p=inkCoords(e);
@@ -401,16 +399,7 @@ function attachPageInk(){
   drawPageInk();
  });
  pageInk.addEventListener('pointermove',e=>{
-  if(e.pointerType==='touch'){
-   const old=inkTouchPointers.get(e.pointerId);
-   if(old){
-     e.preventDefault();
-     const dx=e.clientX-old.x,dy=e.clientY-old.y;
-     window.scrollBy({top:-dy,left:-dx,behavior:'instant'});
-     inkTouchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   }
-   return;
-  }
+  if(e.pointerType==='touch')return;
   if(!pageInkStroke||e.pointerId!==inkActivePointer)return;
   e.preventDefault();const p=inkCoords(e);
   pageInkStroke.points.push(p);
@@ -418,7 +407,7 @@ function attachPageInk(){
   drawPageInk();
  });
  const end=e=>{
-  if(e.pointerType==='touch'){inkTouchPointers.delete(e.pointerId);return}
+  if(e.pointerType==='touch')return;
   if(e.pointerId!==inkActivePointer)return;
   clearTimeout(inkHoldTimer);inkActivePointer=null;
   if(!pageInkStroke)return;
