@@ -23,3 +23,6 @@
 
 ## Privacy and cost
 The GitHub repository is PUBLIC and contains only reusable application source code. All personal schedules, medication records, budget data, courses and diary entries must be imported locally and NEVER uploaded into this repo. No paid API or subscription required. Browser storage is device-specific. This project is a work-in-progress, not a finished replacement for the original Goodnotes notebook.
+
+## Calendar refresh (v0.4)
+Authorized read-only Google calendars refresh around every 10 minutes while the app is open, plus when returning to the app. Requires a still-valid in-memory OAuth access token; after app restart/expiration, user taps Connect & Sync to reauthorize. It does NOT update while closed or in the background. The header shows last successful sync. Not yet validated on the user's iPad.
