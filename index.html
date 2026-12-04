@@ -329,6 +329,32 @@ return {name:v.name||t.name,warm:Array.isArray(v.warm)?v.warm:t.warm,ex:Array.is
 function gymItem(label,detail,key){
 return '<div class="gym-item"><input type="checkbox" data-check="gymstep:'+D()+':'+safe(key)+'" aria-label="Complete '+safe(label)+'" '+(state.checks['gymstep:'+D()+':'+key]?'checked':'')+'><div><strong>'+safe(label)+'</strong><div class="muted">'+safe(detail||'')+'</div></div><input type="text" data-pref="gymweight:'+D()+':'+safe(key)+'" value="'+safe(state.prefs['gymweight:'+D()+':'+key]||'')+'" placeholder="Weight / reps" aria-label="Weight or completed reps for '+safe(label)+'"></div>';
 }
+/* Friday running progression retained from the user's original training plan.
+   Weeks are listed in order; dates are not inferred or fabricated. */
+const fridayRunningProgression=[
+ ['01','25 min'],['02','30 min'],['03','35 min'],['04','35 min'],
+ ['05','40 min'],['06','35–38 min · easier week'],['07','40–42 min'],
+ ['08','45 min'],['09','50 min'],['10','50 min · last 5 min RPE 6'],
+ ['11','55 min'],['12','48–50 min · easier week'],['13','60 min'],
+ ['14','65 min'],['15','70 min'],['16','62–65 min · easier week'],
+ ['17','75 min · peak'],['18','65 min · taper'],['19','55–58 min · taper'],
+ ['20','45–50 min · taper'],['21','30–35 min + 4 × 20-sec faster efforts'],
+ ['22','35–40 min · goal week']
+];
+function fridayRunDetails(){
+ const progress=fridayRunningProgression.map(([wk,goal])=>'<div class="gym-item"><div><strong>Week '+wk+'</strong><div class="muted">'+goal+'</div></div></div>').join('');
+ return card('FRIDAY RUNNING PLAN · FULL PROGRESSION',
+ '<p><strong>Warm-up:</strong> 5-minute easy walk, then calf/ankle, hamstring and hip-flexor preparation.</p>'+
+ '<p><strong>Treadmill:</strong> Easy RPE 4–5 with 0–2% incline, unless the week specifies a faster finish.</p>'+
+ '<details><summary><strong>Open all 22 weeks of your running progression ▾</strong></summary>'+progress+'</details>'+
+ '<p><strong>After running:</strong> 10-minute cooldown, then the ab circuit below.</p>','tan')+
+ card('FRIDAY ABS · COMPLETE CIRCUIT',
+ gymItem('Incline crunches','3 sets to technical failure','fri-fullabs:1')+
+ gymItem('Ab-bench curl + crunches','3 sets to technical failure','fri-fullabs:2')+
+ gymItem('Crunches','3 sets to technical failure','fri-fullabs:3')+
+ gymItem('Side plank','3 sets each side × 20–30 sec','fri-fullabs:4')+
+ gymItem('Optional hollow hold','2 sets × 20–25 sec','fri-fullabs:5'),'olive');
+}
 function fitnessView(){
 const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][wd(D())],p=gymPlan(day);
 return '<div class="intro"><div><div class="eyebrow">THE GYM EDIT · '+day+'</div><h2>'+safe(p.name)+'</h2><p class="subtitle">'+safe(name(D()))+' · Check sets off and track your results below.</p></div><button class="primary" data-view="'+lastPage+'">← Back to '+(lastPage==='today'?'this day':lastPage)+'</button></div>'+
@@ -337,6 +363,7 @@ return '<div class="intro"><div><div class="eyebrow">THE GYM EDIT · '+day+'</di
 card('01 · WARM-UP & STRETCHES',p.warm.length?p.warm.map((x,i)=>gymItem(x,'','warm:'+i)).join(''):'<p class="muted">Recovery day / no warm-up details entered.</p>','tan')+
 card('02 · EXERCISES · SETS · REPS',p.ex.map(([label,detail],i)=>gymItem(label,detail,'ex:'+i)).join('')+p.custom.map(([label,detail],i)=>gymItem(label,detail,'custom:'+i)).join('')+
 '<form id="addExercise" class="inline"><input name="day" type="hidden" value="'+day+'"><input name="exercise" required placeholder="Add an exercise"><input name="sets" placeholder="Sets × reps"><button>Add</button></form>','olive')+
+(day==='Friday'?fridayRunDetails():'')+
 card('03 · TODAY’S PROGRESS',notebook('progress:'+D(),'Weights, reps, distance, pace, knee comfort and how it felt…'))+
 card('04 · PERSONAL NOTES & ADJUSTMENTS',notebook('warm:'+day,'Customize warm-up notes…')+notebook('workout:'+day,'Workout modifications, cues, supersets, recovery…'),'tan')+
 '</div>';
