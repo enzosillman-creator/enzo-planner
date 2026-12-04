@@ -52,6 +52,15 @@ textarea{width:100%;height:110px;resize:vertical;padding:8px;background:repeatin
 .pencilbar button.active{background:#604231;color:white}
 .pencilbar input[type=color]{height:25px;width:27px;padding:0;border:0}
 .paper.ink-on canvas{pointer-events:auto}
+/* The months are printed in the approved photograph. These invisible,
+   keyboard-accessible buttons turn the photographed tabs into real controls. */
+.photo-month-tabs{position:absolute;z-index:8;left:86.05%;top:14.7%;height:74.8%;width:4.1%;display:grid;grid-template-rows:repeat(12,minmax(0,1fr))}
+.photo-month-tabs button{min-height:0;width:100%;height:100%;padding:0;border:0;background:transparent;border-radius:0;cursor:pointer;touch-action:manipulation}
+.photo-month-tabs button:hover{background:rgba(255,235,194,.24);box-shadow:inset 0 0 0 1px #9b7b48}
+.photo-month-tabs button:focus-visible{outline:3px solid #efd09a;outline-offset:-2px;background:#f8ddb05e}
+.photo-month-tabs button.current{box-shadow:inset 0 0 0 1px #d8b78c7a}
+@media(max-width:1050px){.photo-month-tabs{width:4.6%}}
+
 #ink{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;touch-action:pan-y pinch-zoom}
 .page-action{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
 .page-action button{border:1px solid #c8b291;border-radius:4px;padding:6px 8px;background:#f9efdf;color:#634634;font:11px Georgia,serif}
@@ -70,10 +79,11 @@ details summary{cursor:pointer;padding:7px;color:#755742}
 <div class="notice">Separate test edition — your existing planner stays available. This page shares the browser's local entries, but does not overwrite your old handwriting.</div>
 <div class="stage"><div class="frame" id="frame"><div class="art-missing" id="missing">The exact background image has not been uploaded to GitHub yet. Your planner data is safe; use the provided artwork file to activate this edition.</div>
 <nav class="leftnav" aria-label="Planner sections" id="nav"></nav>
+<nav class="photo-month-tabs" id="photoMonthTabs" aria-label="Photographed binder month tabs"></nav>
 <section class="paper" id="paper" aria-label="Interactive daily planner"><div class="paper-inner" id="content"></div><canvas id="ink" aria-label="Handwrite on planner page"></canvas></section>
 <div class="pencilbar" id="tools"><button data-ink="tap" class="active">☞ Tap</button><button data-ink="pen">✎ Pen</button><button data-ink="highlight">▰ Highlight</button><button data-ink="erase">⌫ Erase</button><input type="color" id="inkcolor" value="#553728" aria-label="Ink color"><button id="undo">↶</button></div>
 </div></div>
-<p class="footer">The leather, rings, index and paper edges are the actual approved artwork. Tasks, dates and Google Calendar events come from your local planner. To refresh Google events, use Full planner & Google Sync and return here.</p>
+<p class="footer">The leather, rings, index and paper edges are the actual approved artwork. The month tabs on the right are now clickable. Tasks, dates and Google Calendar events come from your local planner. To refresh Google events, use Full planner & Google Sync and return here.</p>
 <dialog class="modal" id="modal"><div class="inside" id="modalbody"></div><button id="closemodal">Close</button></dialog>
 <script>
 'use strict';
@@ -89,7 +99,7 @@ const day=()=>state.day;
 const save=()=>{try{localStorage.setItem(ROOT,JSON.stringify(state))}catch(e){alert('Local save failed. Use Private backup and check device storage.')}};
 const events=d=>state.events.filter(x=>x.date===d).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
 const color=x=>x.color||state.calendarColors?.[x.calendar]||'#8a755f';
-function nav(){DOM('nav').innerHTML=sections.map(([id,label])=>'<button data-screen="'+id+'" class="'+(screen===id?'on':'')+'">'+label+'</button>').join('')}
+function nav(){DOM('nav').innerHTML=sections.map(([id,label])=>'<button data-screen="'+id+'" class="'+(screen===id?'on':'')+'">'+label+'</button>').join('');DOM('photoMonthTabs').innerHTML=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((label,i)=>'<button type="button" data-photo-month="'+(i+1)+'" aria-label="Open '+label+' monthly planner" title="Open '+label+'" class="'+(screen==='month'&&Number(day().slice(5,7))===i+1?'current':'')+'"></button>').join('')}
 function card(title,body,kind=''){return '<section class="card '+kind+'"><h3>'+title+'</h3><div class="body">'+body+'</div></section>'}
 function tasklabel(t){return '<label class="task"><input type="checkbox" data-task="'+escapeHTML(t.id)+'" '+(t.done?'checked':'')+'><span>'+escapeHTML(t.title)+'</span></label>'}
 function eventbutton(e){return '<button class="evt" data-event="'+escapeHTML(e.id)+'" style="--c:'+escapeHTML(color(e))+'"><small>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</small>'+escapeHTML(e.title)+'</button>'}
@@ -122,7 +132,7 @@ function school(){return '<div class="kicker">THE SCHOOL EDIT</div><h1 class="ti
 function generic(){return '<div class="kicker">THE PERSONAL EDIT</div><h1 class="title">'+escapeHTML(sections.find(x=>x[0]===screen)?.[1].slice(2)||'Planner')+'</h1>'+datecontrol()+card('PERSONAL NOTES',field('photo:'+screen,'Notes, priorities, details…'),'olive')+'<div class="page-action"><a class="btn" href="./">Open full '+escapeHTML(screen)+' section ↗</a></div>'}
 function render(){nav();DOM('content').innerHTML=screen==='today'?today():screen==='month'?month():screen==='week'?week():screen==='fitness'?fitness():screen==='school'?school():generic();DOM('paper').scrollTop=0;loadInk()}
 function details(id){const e=state.events.find(x=>String(x.id)===id);if(!e)return;DOM('modalbody').innerHTML='<h2>'+escapeHTML(e.title)+'</h2><p>'+escapeHTML(dateStr(e.date))+'</p><p>'+escapeHTML(e.time||'All day')+' · '+escapeHTML(e.calendar||'Calendar')+'</p>'+(e.description?'<p>'+escapeHTML(e.description)+'</p>':'')+'<button data-date="'+escapeHTML(e.date)+'" id="modaldate">Open this date</button>';DOM('modal').showModal();DOM('modaldate').onclick=()=>{DOM('modal').close();state.day=e.date;screen='today';save();render()}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(b){screen=b.dataset.screen;render();return}const d=e.target.closest('[data-date]');if(d){state.day=d.dataset.date;screen='today';save();render();return}const st=e.target.closest('[data-step]');if(st){state.day=move(day(),+st.dataset.step);save();render();return}const ev=e.target.closest('[data-event]');if(ev){details(ev.dataset.event);return}});
+document.addEventListener('click',e=>{const monthTab=e.target.closest('[data-photo-month]');if(monthTab){const m=Number(monthTab.dataset.photoMonth),year=Number(day().slice(0,4)),current=Number(day().slice(5,7));const toYear=(current===12&&m<12)?year+1:year;state.day=toYear+'-'+String(m).padStart(2,'0')+'-01';screen='month';save();render();return}const b=e.target.closest('[data-screen]');if(b){screen=b.dataset.screen;render();return}const d=e.target.closest('[data-date]');if(d){state.day=d.dataset.date;screen='today';save();render();return}const st=e.target.closest('[data-step]');if(st){state.day=move(day(),+st.dataset.step);save();render();return}const ev=e.target.closest('[data-event]');if(ev){details(ev.dataset.event);return}});
 document.addEventListener('change',e=>{if(e.target.id==='daypicker'&&e.target.value){state.day=e.target.value;save();render()}const ch=e.target.dataset.check;if(ch){state.checks[ch]=e.target.checked;save()}const task=e.target.dataset.task;if(task){const t=state.tasks.find(x=>String(x.id)===task);if(t){t.done=e.target.checked;save()}}});
 document.addEventListener('input',e=>{const note=e.target.dataset.note;if(note){state.notes[note]=e.target.value;save()}if(e.target.hasAttribute('data-priority')){state.prefs['priority:'+day()+':'+e.target.dataset.priority]=e.target.value;save()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='addtask')return;e.preventDefault();const v=new FormData(e.target),title=String(v.get('title')||'').trim();if(title){state.tasks.push({id:String(Date.now())+Math.random().toString(36).slice(2),title,date:day(),done:false});save();render()}});
