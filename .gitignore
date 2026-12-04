@@ -1,0 +1,10 @@
+# Never publish personal planner data or credentials
+*PRIVATE*
+*private*
+*.json.bak
+.env
+.env.*
+credentials.json
+client_secret*.json
+*.token
+.DS_Store
