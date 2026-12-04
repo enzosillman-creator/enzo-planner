@@ -9,7 +9,29 @@ h2{font:normal clamp(32px,4vw,54px) Georgia,serif;margin:4px 0}h2 em{font-weight
 @media(max-width:1200px){.grid{grid-template-columns:1fr 1.5fr}.grid>.stack:last-child{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:770px){aside{width:185px}header{padding:10px}#view{padding:16px 10px 45px}.grid,.sectiongrid{grid-template-columns:1fr}.grid>.stack:last-child{grid-column:auto;grid-template-columns:1fr}.month .day{min-height:90px;padding:4px}.day .event{font-size:8px}.intro{align-items:start}h2{font-size:35px}}
 @media(max-width:570px){aside{position:fixed;left:0;z-index:5;transform:translateX(-105%);transition:transform .18s;box-shadow:var(--shadow)}body.menu-open aside{transform:none}.mobile-only{display:block}header .brand{display:none}.datebar input{width:120px}.week{grid-template-columns:repeat(7,140px)}.month .day{min-height:66px}.month .event{display:none}.month .weekday{font-size:9px}header{gap:5px}.row{flex-wrap:wrap}}
-</style></head><body><div id="shell"><aside><h1>Enzos Planner</h1><p>THE PERSONAL EDITION</p><nav id="navigation"></nav><p style="margin-top:25px;font-size:11px;letter-spacing:0">Private, on this device.<br>No subscription.</p></aside><main><header><button class="mobile-only" id="menu" aria-label="Open navigation">☰</button><span class="brand">Enzos Planner</span><div class="controls"><button id="prev" aria-label="Previous day">‹</button><input id="date" type="date" aria-label="Planner date"><button id="next" aria-label="Next day">›</button><span id="saveStatus" class="little">Saved locally</span></div></header><section id="view"></section></main></div><input id="restoreFile" type="file" accept=".json,application/json" hidden><input id="icsFile" type="file" accept=".ics,text/calendar" hidden><script>
+
+/* Universal Apple Pencil layer: floating toolbar and transparent page ink */
+#view{position:relative}
+#page-ink{position:absolute;top:0;left:0;width:100%;height:100%;z-index:3;pointer-events:none;touch-action:none}
+body.ink-active #page-ink{pointer-events:auto;cursor:crosshair}
+#pencil-bar{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;border:1px solid #c6a889;background:#fffaf2ed;backdrop-filter:blur(12px);box-shadow:0 5px 24px #34231b44;padding:8px;border-radius:13px;max-width:calc(100vw - 20px)}
+#pencil-bar button{padding:7px 10px;font-size:12px}
+#pencil-bar button.active{background:#503528;color:white;border-color:#503528}
+#pencil-bar input[type=color]{width:33px;height:31px;padding:2px}
+#pencil-bar input[type=range]{width:65px}
+#ink-mode-note{font-size:10px;color:#7c6554;white-space:nowrap}
+@media(max-width:570px){#pencil-bar{bottom:calc(6px + env(safe-area-inset-bottom));gap:3px}#pencil-bar button{padding:6px 7px;font-size:11px}#ink-mode-note{display:none}}
+</style></head><body><div id="shell"><aside><h1>Enzos Planner</h1><p>THE PERSONAL EDITION</p><nav id="navigation"></nav><p style="margin-top:25px;font-size:11px;letter-spacing:0">Private, on this device.<br>No subscription.</p></aside><main><header><button class="mobile-only" id="menu" aria-label="Open navigation">☰</button><span class="brand">Enzos Planner</span><div class="controls"><button id="prev" aria-label="Previous day">‹</button><input id="date" type="date" aria-label="Planner date"><button id="next" aria-label="Next day">›</button><span id="saveStatus" class="little">Saved locally</span></div></header><section id="view"></section></main></div><div id="pencil-bar" role="toolbar" aria-label="Page handwriting controls">
+<button id="ink-tap" class="active" title="Use links, forms, and navigation">☞ Tap</button>
+<button id="ink-write" title="Write or draw directly over this page">✎ Write</button>
+<button id="ink-highlight" title="Highlight on this page">▰ Highlight</button>
+<button id="ink-erase" title="Erase a handwritten stroke">⌫ Erase</button>
+<input type="color" id="page-ink-color" value="#51372b" aria-label="Ink color">
+<input type="range" id="page-ink-size" min="1" max="14" value="3" aria-label="Pen size">
+<button id="page-ink-undo">↶ Undo</button>
+<button id="page-ink-clear">Clear</button>
+<span id="ink-mode-note">Tap mode: navigation works</span>
+</div><input id="restoreFile" type="file" accept=".json,application/json" hidden><input id="icsFile" type="file" accept=".ics,text/calendar" hidden><script>
 'use strict';
 const $=s=>document.querySelector(s), safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -19,6 +41,7 @@ const tabs=[['today','◉ Today'],['week','▦ Week'],['month','▤ Month'],['ye
 const split=['Recovery / flexible','Back + biceps + abs','Flexible / rest','Legs + abs','Shoulders + triceps + abs','Running + full abs','Legs + abs'];
 const storage='enzos-private-v2';const blank=()=>({version:2,day:today(),events:[],tasks:[],notes:{},drawings:{},checks:{},prefs:{},courses:[],workouts:{},meds:[],restocks:[],budget:{},calendarColors:{},drafts:{}});
 let state=blank(),view='today',lastPage='today',pencilMode='pen',strokes=[],stroke=null,canvas=null,context=null,saveTimer;
+let pageInkMode='tap',pageInk=null,pageInkContext=null,pageInkStrokes=[],pageInkStroke=null,pageInkKey='',pageInkFrame=0;
 try{const x=JSON.parse(localStorage.getItem(storage));if(x&&typeof x==='object')state={...blank(),...x}}catch{}
 const D=()=>state.day;
 function persist(){clearTimeout(saveTimer);$('#saveStatus').textContent='Saving…';saveTimer=setTimeout(()=>{try{localStorage.setItem(storage,JSON.stringify(state));$('#saveStatus').textContent='Saved locally'}catch(e){$('#saveStatus').textContent='Save failed — export backup'}},200)}
@@ -46,11 +69,127 @@ function careView(){return '<div class="eyebrow">THE PERSONAL CARE EDIT</div><h2
 function moneyView(){return '<div class="eyebrow">THE MONEY EDIT</div><h2>Budget <em>center</em></h2><div class="sectiongrid">'+card('PAYCHECK / SPENDING PLAN',notebook('money:budget','Track both restaurant checks, rent, car, bills, food, gas and cushion…'),'olive')+card('VARIABLE INCOME',notebook('money:income','Daily tips, income and paycheck entries…'),'tan')+card('BEAUTY & HOLIDAY SPENDING',notebook('money:extra','Restock prices and optional purchases…'))+card('BILLS & DUE DATES',notebook('money:bills','Confirmed amounts only; verify balances before spending.'))+'</div>'}
 function notesView(){return '<div class="intro"><div><div class="eyebrow">THE NOTEBOOK EDIT</div><h2>Write it <em>down</em></h2><p class="subtitle">Handwriting attached to '+safe(name(D()))+'</p></div><button data-view="today">← Back to this day</button></div><div class="sectiongrid">'+card('APPLE PENCIL · HANDWRITING',noteCanvas(),'olive')+card('STICKERS & INSERTS', '<div class="sticker" contenteditable="false">A little note to self ♡</div><p class="little">Moveable stickers and index cards are coming in a later build. For now, notes and handwriting persist by date.</p>'+notebook('extra:'+D(),'Brain dump, post-it content, reminders…'),'tan')+'</div>'}
 function settingsView(){return '<div class="eyebrow">YOUR SETTINGS</div><h2>Keep it <em>yours</em></h2><div class="sectiongrid">'+card('BACKUP & RESTORE','<button data-action="export">Download private JSON backup</button> <button data-action="restore">Restore backup</button><p class="draft">Never upload a backup file into the public GitHub repository. Data on this iPad is not automatically on your other devices.</p>','olive')+card('CALENDAR & COLORS','<button data-action="ics">Import Google Calendar .ics file</button><p class="little">Manual import only for now. Google Calendar event colors are not provided by standard .ics export; live color sync is planned.</p><label>Work <input type="color" data-color="work" value="'+safe(state.calendarColors.work||'#a56d4c')+'"></label><br><label>School <input type="color" data-color="school" value="'+safe(state.calendarColors.school||'#667b63')+'"></label>')+card('MEDICATION TRACKER', '<p class="draft">Track only instructions confirmed with your clinician/pharmacist. This app does not validate medication safety or dosages.</p><form id="addMed" class="inline"><input name="name" required placeholder="Medication name"><input name="time" placeholder="AM / PM / time"><button>Add tracker</button></form>'+state.meds.map(m=>'<div class="task">'+safe(m.name)+' · '+safe(m.time||'')+'</div>').join(''))+card('CURRENT BUILD STATUS','<p>Working: local dates, tasks, notes, handwriting, calendar views, manual imports, backups.</p><p>Not yet working: live two-way Google sync, cross-device sync, moveable sticker assets, full syllabus attachment storage.</p>')+'</div>'}
-function render(){const nav=$('#navigation');nav.innerHTML=tabs.map(([id,label])=>'<button data-view="'+id+'" class="'+(view===id?'active':'')+'">'+label+'</button>').join('');$('#date').value=D();let pages={today:todayView,week:weekView,month:monthView,year:yearView,school:schoolView,work:workView,fitness:fitnessView,care:careView,money:moneyView,notes:notesView,settings:settingsView};$('#view').innerHTML=pages[view]();if(view==='notes')initCanvas()}
+function render(){const nav=$('#navigation');nav.innerHTML=tabs.map(([id,label])=>'<button data-view="'+id+'" class="'+(view===id?'active':'')+'">'+label+'</button>').join('');$('#date').value=D();let pages={today:todayView,week:weekView,month:monthView,year:yearView,school:schoolView,work:workView,fitness:fitnessView,care:careView,money:moneyView,notes:notesView,settings:settingsView};$('#view').innerHTML=pages[view]();if(view==='notes')initCanvas();attachPageInk()}
 function dl(filename,text,type){let blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function parseIcs(text){let result=[],e=null;for(const line of text.replace(/\r?\n[ \t]/g,'').split(/\r?\n/)){if(line==='BEGIN:VEVENT')e={};else if(line==='END:VEVENT'&&e){let raw=e.DTSTART||'',m=raw.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(m)result.push({id:'ics:'+String(e.UID||e.SUMMARY+m[0]),date:m[1]+'-'+m[2]+'-'+m[3],time:m[4]?m[4]+':'+m[5]:'',title:e.SUMMARY||'Imported event',calendar:e.CATEGORIES||'Calendar',type:/assignment|homework|quiz|exam/i.test(e.SUMMARY||'')?'school':/server|shift|barback|host|work/i.test(e.SUMMARY||'')?'work':'other'});e=null}else if(e){const i=line.indexOf(':');if(i>=0)e[line.slice(0,i).split(';')[0]]=line.slice(i+1).replace(/\\,/g,',').replace(/\\n/g,' ')}}return result}
 function initCanvas(){canvas=$('#drawing');strokes=JSON.parse(JSON.stringify(state.drawings[D()]||[]));const resize=()=>{if(!canvas)return;let r=canvas.getBoundingClientRect(),scale=devicePixelRatio||1;canvas.width=r.width*scale;canvas.height=r.height*scale;context=canvas.getContext('2d');context.setTransform(scale,0,0,scale,0,0);redraw()};requestAnimationFrame(resize);window.addEventListener('resize',resize,{once:true});canvas.addEventListener('pointerdown',e=>{let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(pencilMode==='eraser'){let i=strokes.findLastIndex(s=>s.pts.some(p=>Math.hypot((p[0]-x)*r.width,(p[1]-y)*r.height)<17));if(i>=0){strokes.splice(i,1);state.drawings[D()]=strokes;persist();redraw()}return}canvas.setPointerCapture(e.pointerId);stroke={color:$('#ink').value,width:+$('#width').value*(pencilMode==='highlight'?4:1),alpha:pencilMode==='highlight'?.25:1,pts:[[x,y]]};redraw()});canvas.addEventListener('pointermove',e=>{if(!stroke)return;let r=canvas.getBoundingClientRect();stroke.pts.push([(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);redraw()});const end=()=>{if(!stroke)return;strokes.push(stroke);state.drawings[D()]=strokes;stroke=null;persist();redraw()};canvas.addEventListener('pointerup',end);canvas.addEventListener('pointercancel',end)}
 function redraw(){if(!canvas||!context)return;let r=canvas.getBoundingClientRect();context.clearRect(0,0,r.width,r.height);for(let s of [...strokes,...(stroke?[stroke]:[])]){if(!s.pts?.length)continue;context.beginPath();context.strokeStyle=s.color;context.globalAlpha=s.alpha||1;context.lineWidth=s.width||3;context.lineJoin=context.lineCap='round';s.pts.forEach(([x,y],i)=>i?context.lineTo(x*r.width,y*r.height):context.moveTo(x*r.width,y*r.height));if(s.pts.length===1)context.lineTo(s.pts[0][0]*r.width+.1,s.pts[0][1]*r.height+.1);context.stroke()}context.globalAlpha=1}
+
+/* The universal, transparent Apple Pencil layer. Ink belongs to the date
+   or exact section, not to a global canvas. All data stays local. */
+function inkScope(){
+  if(view==='today'||view==='notes')return view+':'+D();
+  if(view==='week')return 'week:'+shift(D(),-((wd(D())+6)%7));
+  if(view==='month')return 'month:'+D().slice(0,7);
+  if(view==='year')return 'year:'+D().slice(0,4);
+  if(view==='fitness')return 'fitness:'+D();
+  return 'section:'+view;
+}
+function pageInkSyncToolbar(){
+  document.body.classList.toggle('ink-active',pageInkMode!=='tap');
+  for(const [mode,id] of [['tap','ink-tap'],['pen','ink-write'],['highlight','ink-highlight'],['eraser','ink-erase']]){
+    const b=document.getElementById(id);if(b)b.classList.toggle('active',pageInkMode===mode);
+  }
+  const n=document.getElementById('ink-mode-note');
+  if(n)n.textContent=pageInkMode==='tap'?'Tap mode: navigation works':'Writing mode: tap Tap for links';
+}
+function attachPageInk(){
+  pageInkKey=inkScope();
+  pageInkStroke=null;
+  pageInkStrokes=JSON.parse(JSON.stringify(state.drawings['overlay:'+pageInkKey]||[]));
+  const holder=$('#view');
+  if(!holder)return;
+  pageInk=document.createElement('canvas');
+  pageInk.id='page-ink';
+  pageInk.setAttribute('aria-label','Handwriting overlay for '+pageInkKey);
+  holder.appendChild(pageInk);
+  const repaintSize=()=>{
+    if(!pageInk||!pageInk.isConnected)return;
+    const width=Math.max(1,holder.clientWidth),height=Math.max(1,holder.scrollHeight);
+    // Cap backing bitmap to avoid memory pressure on iPads.
+    const scale=Math.min(window.devicePixelRatio||1,2,6000/Math.max(width,height));
+    pageInk.style.width=width+'px';pageInk.style.height=height+'px';
+    const rw=Math.max(1,Math.floor(width*scale)),rh=Math.max(1,Math.floor(height*scale));
+    if(pageInk.width!==rw||pageInk.height!==rh){
+      pageInk.width=rw;pageInk.height=rh;
+    }
+    pageInkContext=pageInk.getContext('2d');
+    pageInkContext.setTransform(scale,0,0,scale,0,0);
+    drawPageInk();
+  };
+  requestAnimationFrame(repaintSize);
+  const coords=e=>{
+    const r=pageInk.getBoundingClientRect();
+    return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
+  };
+  pageInk.addEventListener('pointerdown',e=>{
+    if(pageInkMode==='tap')return;
+    e.preventDefault();const p=coords(e);
+    if(pageInkMode==='eraser'){
+      const r=pageInk.getBoundingClientRect();
+      const index=pageInkStrokes.findLastIndex(st=>st.points.some(q=>Math.hypot((p[0]-q[0])*r.width,(p[1]-q[1])*r.height)<18));
+      if(index>=0){pageInkStrokes.splice(index,1);storePageInk();drawPageInk()}
+      return;
+    }
+    pageInk.setPointerCapture(e.pointerId);
+    const highlight=pageInkMode==='highlight';
+    pageInkStroke={points:[p],color:document.getElementById('page-ink-color').value,width:Number(document.getElementById('page-ink-size').value)*(highlight?4:1),alpha:highlight?.24:1};
+    drawPageInk();
+  });
+  pageInk.addEventListener('pointermove',e=>{
+    if(!pageInkStroke)return;
+    e.preventDefault();pageInkStroke.points.push(coords(e));drawPageInk();
+  });
+  const finish=()=>{
+    if(!pageInkStroke)return;
+    pageInkStrokes.push(pageInkStroke);pageInkStroke=null;
+    storePageInk();drawPageInk();
+  };
+  pageInk.addEventListener('pointerup',finish);
+  pageInk.addEventListener('pointercancel',finish);
+  pageInk.addEventListener('lostpointercapture',finish);
+  pageInkResize=repaintSize;
+  pageInkSyncToolbar();
+}
+let pageInkResize=()=>{};
+window.addEventListener('resize',()=>pageInkResize());
+function storePageInk(){
+  if(!state.drawings||typeof state.drawings!=='object')state.drawings={};
+  state.drawings['overlay:'+pageInkKey]=pageInkStrokes;
+  persist();
+}
+function drawPageInk(){
+  if(!pageInk||!pageInkContext||!pageInk.isConnected)return;
+  const r=pageInk.getBoundingClientRect();
+  pageInkContext.clearRect(0,0,r.width,r.height);
+  for(const st of [...pageInkStrokes,...(pageInkStroke?[pageInkStroke]:[])]){
+    if(!Array.isArray(st.points)||!st.points.length)continue;
+    pageInkContext.beginPath();pageInkContext.strokeStyle=st.color||'#51372b';
+    pageInkContext.globalAlpha=st.alpha??1;
+    pageInkContext.lineWidth=st.width||3;pageInkContext.lineCap='round';pageInkContext.lineJoin='round';
+    st.points.forEach((p,i)=>{
+      if(i===0)pageInkContext.moveTo(p[0]*r.width,p[1]*r.height);
+      else pageInkContext.lineTo(p[0]*r.width,p[1]*r.height);
+    });
+    if(st.points.length===1)pageInkContext.lineTo(st.points[0][0]*r.width+.2,st.points[0][1]*r.height+.2);
+    pageInkContext.stroke();
+  }
+  pageInkContext.globalAlpha=1;
+}
+for(const [id,mode] of [['ink-tap','tap'],['ink-write','pen'],['ink-highlight','highlight'],['ink-erase','eraser']]){
+  document.getElementById(id).addEventListener('click',()=>{
+    pageInkMode=mode;pageInkSyncToolbar();
+  });
+}
+document.getElementById('page-ink-undo').addEventListener('click',()=>{
+  if(pageInkStrokes.length){pageInkStrokes.pop();storePageInk();drawPageInk();}
+});
+document.getElementById('page-ink-clear').addEventListener('click',()=>{
+  if(confirm('Clear handwritten annotations on this page only?')){
+    pageInkStrokes=[];storePageInk();drawPageInk();
+  }
+});
+
 document.addEventListener('click',e=>{let v=e.target.closest('[data-view]');if(v){goto(v.dataset.view);return}let d=e.target.closest('[data-day]');if(d){setDay(d.dataset.day);goto('today');return}let step=e.target.closest('[data-step]');if(step){setDay(shift(D(),+step.dataset.step));return}let mo=e.target.closest('[data-month]');if(mo){let a=new Date(D()+'T12:00:00');a.setDate(1);a.setMonth(a.getMonth()+(+mo.dataset.month));setDay(a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-01');return}let p=e.target.closest('[data-pen]');if(p){pencilMode=p.dataset.pen;document.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('active',x===p));return}let a=e.target.closest('[data-action]');if(a){if(a.dataset.action==='export')dl('Enzos_Planner_PRIVATE_Backup_'+D()+'.json',JSON.stringify({format:'enzos-planner-v2',data:state},null,2),'application/json');if(a.dataset.action==='restore')$('#restoreFile').click();if(a.dataset.action==='ics')$('#icsFile').click();if(a.dataset.action==='undo'&&strokes.length){strokes.pop();state.drawings[D()]=strokes;persist();redraw()}if(a.dataset.action==='clear'&&confirm('Clear this date’s handwriting?')){strokes=[];state.drawings[D()]=[];persist();redraw()}return}});
 document.addEventListener('change',e=>{let t=e.target;if(t.matches('[data-check]')){state.checks[t.dataset.check]=t.checked;persist()}if(t.matches('[data-task]')){let task=state.tasks.find(x=>x.id===t.dataset.task);if(task){task.done=t.checked;persist();render()}}if(t.matches('[data-pref]')){state.prefs[t.dataset.pref]=t.value;persist()}if(t.matches('[data-color]')){state.calendarColors[t.dataset.color]=t.value;persist();render()}});
 document.addEventListener('input',e=>{let t=e.target;if(t.matches('[data-note]')){state.notes[t.dataset.note]=t.value;persist()}if(t.matches('[data-pref]')){state.prefs[t.dataset.pref]=t.value;persist()}});
