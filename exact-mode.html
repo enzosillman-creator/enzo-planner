@@ -15,9 +15,32 @@ header button,header a{border:1px solid #9f7b5a;color:#f8e9d7;border-radius:7px;
 .frame:before{content:"";position:absolute;inset:0;background-image:url('assets/approved-binder-art.jpg');background-position:center;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
 .art-missing{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:center;padding:25px;text-align:center;font:14px system-ui,sans-serif;background:linear-gradient(135deg,#4e3328,#251510);color:#f7e9d4}
 .art-missing[hidden]{display:none}
-.leftnav{position:absolute;z-index:2;left:11.8%;top:20.9%;width:17.5%;bottom:12%;display:flex;flex-direction:column;gap:.7%;padding:0;background:linear-gradient(95deg,#321f19ed,#40281fe7);border:1px solid #8e694eaa;border-radius:7px}
-.leftnav button{border:0;background:transparent;color:#f7e8d0;font-size:clamp(12px,1.3vw,17px);font-family:Georgia,serif;text-align:left;padding:8px 10px;min-height:6%;border-radius:6px}
-.leftnav button.on{background:linear-gradient(#fff7e9,#e7d4b9);color:#463326;font-weight:bold}
+/* Matching parchment section tabs sit directly on the leather pocket.
+   No dark rectangle hides the photographed index and leather grain. */
+.leftnav{position:absolute;z-index:7;left:11.85%;top:28.5%;width:17.45%;height:57.7%;display:grid;grid-template-rows:repeat(11,minmax(0,1fr));gap:3px;background:transparent;border:0;padding:0;overflow:visible}
+.leftnav button{
+ min-height:0;display:flex;align-items:center;justify-content:flex-start;
+ position:relative;padding:2px 8px 2px 14px;
+ border:1px solid #a58a6d;border-left:3px solid #b9956d;
+ border-radius:5px 10px 10px 5px;
+ background:linear-gradient(100deg,#eee0cc 0%,#f8f0e4 42%,#e3d0b8 100%);
+ color:#503b2c;text-shadow:0 1px #fffbf2b0;
+ box-shadow:inset 0 1px 0 #fffaf1,1px 2px 3px #20140d6b;
+ font:clamp(10px,1.02vw,14px)/1.1 Georgia,'Times New Roman',serif;
+ text-align:left;white-space:nowrap;overflow:hidden;transition:filter .12s;
+}
+.leftnav button::before{
+ content:'';position:absolute;left:6px;top:25%;height:50%;width:1px;background:#b9a087;
+}
+.leftnav button:nth-child(3n+2){background:linear-gradient(100deg,#d8c4ac,#eee0ce 42%,#d1b898)}
+.leftnav button:nth-child(3n){background:linear-gradient(100deg,#ddd1bf,#f5e8d6 42%,#d8c2ab)}
+.leftnav button:hover{filter:brightness(1.055)}
+.leftnav button.on{
+ background:linear-gradient(100deg,#fffdf5 0%,#fff5e8 52%,#e9d2b2 100%);
+ color:#3c2a1d;font-weight:bold;
+ border-left:4px solid #92673f;box-shadow:inset 0 1px #fff,2px 3px 6px #20140d91;
+ transform:translateX(3px);
+}
 .paper{position:absolute;z-index:2;left:44.8%;top:14.6%;width:38.3%;height:72.1%;background:linear-gradient(90deg,#f6ecdd,#fff9ee 8%,#fcf5e9 90%);border-radius:6px 14px 13px 6px;border:1px solid #dbcbb6;box-shadow:inset 0 0 0 1px #fff8eb,inset 8px 0 15px #8c6b4a12;overflow:auto;overscroll-behavior:contain;color:var(--ink);scrollbar-width:thin}
 .paper-inner{padding:16px 22px 30px}
 .title{font:italic clamp(25px,3vw,45px)/1.05 Georgia,serif;margin:3px 0 8px;color:#543b2d}
@@ -52,6 +75,8 @@ textarea{width:100%;height:110px;resize:vertical;padding:8px;background:repeatin
 .pencilbar button.active{background:#604231;color:white}
 .pencilbar input[type=color]{height:25px;width:27px;padding:0;border:0}
 .paper.ink-on canvas{pointer-events:auto}
+@media(max-width:1050px){.leftnav button{font-size:12px;padding-left:8px;letter-spacing:-.2px}}
+@media(max-width:650px){.leftnav{gap:1px}.leftnav button{font-size:10px;padding-left:4px;border-radius:3px 6px 6px 3px}.leftnav button::before{display:none}}
 /* The months are printed in the approved photograph. These invisible,
    keyboard-accessible buttons turn the photographed tabs into real controls. */
 .photo-month-tabs{position:absolute;z-index:8;left:86.05%;top:14.7%;height:74.8%;width:4.1%;display:grid;grid-template-rows:repeat(12,minmax(0,1fr))}
