@@ -222,6 +222,36 @@ header button#sections-toggle{background:#e9d2b6;color:#3c291f}
  .paper{width:45.6%}
 }
 
+
+/* Seamless tab selection: tapping no longer draws a rectangle around the artwork.
+   Keyboard users still get a small underline focus indicator. */
+.photo-index-tabs button,
+.photo-month-tabs button{
+ -webkit-tap-highlight-color:transparent;
+ outline:none;
+}
+.photo-index-tabs button:hover,
+.photo-month-tabs button:hover{
+ outline:none;box-shadow:none;filter:brightness(1.07);
+}
+.photo-index-tabs button.active{
+ outline:none;box-shadow:none;background:transparent;
+}
+.photo-month-tabs button.current{
+ outline:none;box-shadow:none;border-left:0;
+ background:linear-gradient(90deg,#f0e2cedc,#fff7e7e8);
+ color:#3b281e;font-weight:700;
+}
+.photo-index-tabs button:focus-visible,
+.photo-month-tabs button:focus-visible{
+ outline:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:2px;
+ text-underline-offset:3px;
+}
+.photo-index-tabs button:focus:not(:focus-visible),
+.photo-month-tabs button:focus:not(:focus-visible){
+ outline:none;box-shadow:none;
+}
+
 </style>
 </head><body>
 <header><div><strong>Enzos Planner · Leather Edition</strong><br><small>Exact approved artwork, live local planner data</small></div><div class="topactions"><button id="sections-toggle" type="button">☰ Sections</button><button id="backup">Private backup</button><a href="./">Full planner & Google Sync</a></div></header>
