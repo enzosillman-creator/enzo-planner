@@ -39,6 +39,16 @@ body.ink-active #page-ink{pointer-events:auto;cursor:crosshair}
 #event-dialog a{color:#634531}
 @media(max-width:570px){.month .day .event{display:none}.month .day{min-height:77px}.month .day .extra-events{font-size:10px;padding:3px}.month .day>button.date-hit{font-size:14px}}
 
+/* Compact pencil palette */
+#pencil-bar{max-width:min(920px,calc(100vw - 16px));justify-content:center}
+#pencil-bar.collapsed{width:auto;padding:5px}
+#pencil-bar.collapsed .ink-tool{display:none}
+#ink-collapse{font-weight:700}
+#ink-swatches{display:flex;gap:3px;align-items:center}
+#ink-swatches button{width:27px;height:27px;min-width:27px;padding:0;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #ad957c}
+#ink-swatches button.active{outline:2px solid #503528;outline-offset:1px}
+#page-ink{touch-action:none}
+@media(max-width:570px){#pencil-bar:not(.collapsed){max-height:150px;overflow-y:auto}}
 /* Course hubs and workout details */
 .course-tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 17px;scrollbar-width:thin}
 .course-tabs button{flex-shrink:0;white-space:nowrap}
@@ -56,15 +66,21 @@ body.ink-active #page-ink{pointer-events:auto;cursor:crosshair}
 .course-file button{margin-left:6px}
 @media(max-width:570px){.fieldrow{grid-template-columns:1fr}.gym-item{grid-template-columns:auto minmax(0,1fr)}.gym-item input[type=text]{grid-column:2;width:100%}}
 </style></head><body><div id="shell"><aside><h1>Enzos Planner</h1><p>THE PERSONAL EDITION</p><nav id="navigation"></nav><p style="margin-top:25px;font-size:11px;letter-spacing:0">Private, on this device.<br>No subscription.</p></aside><main><header><button class="mobile-only" id="menu" aria-label="Open navigation">☰</button><span class="brand">Enzos Planner</span><div class="controls"><button id="prev" aria-label="Previous day">‹</button><input id="date" type="date" aria-label="Planner date"><button id="next" aria-label="Next day">›</button><span id="saveStatus" class="little">Saved locally</span><span id="calendarFreshness" class="little" aria-live="polite"></span><button id="refreshApp" title="Update to the latest version of Enzos Planner">↻ Update app</button></div></header><section id="view"></section></main></div><dialog id="event-dialog" aria-label="Calendar event details"><div class="modal-heading"><strong>EVENT DETAILS</strong><button id="close-event" aria-label="Close event details">✕</button></div><div class="modal-body" id="event-detail-body"></div></dialog><div id="pencil-bar" role="toolbar" aria-label="Page handwriting controls">
-<button id="ink-tap" class="active" title="Use links, forms, and navigation">☞ Tap</button>
-<button id="ink-write" title="Write or draw directly over this page">✎ Write</button>
-<button id="ink-highlight" title="Highlight on this page">▰ Highlight</button>
-<button id="ink-erase" title="Erase a handwritten stroke">⌫ Erase</button>
-<input type="color" id="page-ink-color" value="#51372b" aria-label="Ink color">
-<input type="range" id="page-ink-size" min="1" max="14" value="3" aria-label="Pen size">
-<button id="page-ink-undo">↶ Undo</button>
-<button id="page-ink-clear">Clear</button>
-<span id="ink-mode-note">Tap mode: navigation works</span>
+<button id="ink-collapse" title="Minimize or expand pencil tools" aria-label="Minimize pencil toolbar">⌄ Tools</button>
+<button class="ink-tool active" id="ink-tap" title="Use links, forms and navigation">☞ Tap</button>
+<button class="ink-tool" id="ink-write" title="Handwrite with Apple Pencil">✎ Pen</button>
+<button class="ink-tool" id="ink-highlight" title="Translucent highlighter">▰ Marker</button>
+<button class="ink-tool" id="ink-erase" title="Erase handwritten strokes">⌫ Eraser</button>
+<button class="ink-tool" id="ink-line" title="Draw a perfect straight line">╱ Line</button>
+<button class="ink-tool" id="ink-rect" title="Draw a rectangle">▭ Box</button>
+<button class="ink-tool" id="ink-ellipse" title="Draw an ellipse or circle">◯ Oval</button>
+<div class="ink-tool" id="ink-swatches" aria-label="Saved color palette"></div>
+<input class="ink-tool" type="color" id="page-ink-color" value="#51372b" aria-label="Custom ink color">
+<input class="ink-tool" type="range" id="page-ink-size" min="1" max="14" value="3" aria-label="Pen size">
+<button class="ink-tool" id="ink-save-color" title="Save selected color to the palette">＋ Color</button>
+<button class="ink-tool" id="page-ink-undo">↶ Undo</button>
+<button class="ink-tool" id="page-ink-clear">Clear</button>
+<span class="ink-tool" id="ink-mode-note">Use Apple Pencil to write, finger to scroll</span>
 </div><input id="restoreFile" type="file" accept=".json,application/json" hidden><input id="icsFile" type="file" accept=".ics,text/calendar" hidden><script>
 'use strict';
 const $=s=>document.querySelector(s), safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,6 +92,8 @@ const split=['Recovery / flexible','Back + biceps + abs','Flexible / rest','Legs
 const storage='enzos-private-v2';const blank=()=>({version:2,day:today(),events:[],tasks:[],notes:{},drawings:{},checks:{},prefs:{},courses:[],workouts:{},meds:[],restocks:[],budget:{},calendarColors:{},drafts:{}});
 let state=blank(),view='today',lastPage='today',pencilMode='pen',strokes=[],stroke=null,canvas=null,context=null,saveTimer;
 let pageInkMode='tap',pageInk=null,pageInkContext=null,pageInkStrokes=[],pageInkStroke=null,pageInkKey='',pageInkFrame=0;
+let inkTouchPointers=new Map(),inkHoldTimer=null,inkActivePointer=null;
+const inkDefaultColors=['#51372b','#111827','#466b8c','#a56b4c','#64836a','#9a6681','#ebca55'];
 try{const x=JSON.parse(localStorage.getItem(storage));if(x&&typeof x==='object')state={...blank(),...x}}catch{}
 const D=()=>state.day;
 function persist(){clearTimeout(saveTimer);$('#saveStatus').textContent='Saving…';saveTimer=setTimeout(()=>{try{localStorage.setItem(storage,JSON.stringify(state));$('#saveStatus').textContent='Saved locally'}catch(e){$('#saveStatus').textContent='Save failed — export backup'}},200)}
@@ -282,110 +300,168 @@ function inkScope(){
   if(view==='fitness')return 'fitness:'+D();
   return 'section:'+view;
 }
+
 function pageInkSyncToolbar(){
-  document.body.classList.toggle('ink-active',pageInkMode!=='tap');
-  for(const [mode,id] of [['tap','ink-tap'],['pen','ink-write'],['highlight','ink-highlight'],['eraser','ink-erase']]){
-    const b=document.getElementById(id);if(b)b.classList.toggle('active',pageInkMode===mode);
-  }
-  const n=document.getElementById('ink-mode-note');
-  if(n)n.textContent=pageInkMode==='tap'?'Tap mode: navigation works':'Writing mode: tap Tap for links';
+ document.body.classList.toggle('ink-active',pageInkMode!=='tap');
+ for(const [mode,id] of [['tap','ink-tap'],['pen','ink-write'],['highlight','ink-highlight'],['eraser','ink-erase'],['line','ink-line'],['rect','ink-rect'],['ellipse','ink-ellipse']]){
+   const b=document.getElementById(id);if(b)b.classList.toggle('active',pageInkMode===mode);
+ }
+ const n=document.getElementById('ink-mode-note');
+ if(n)n.textContent=pageInkMode==='tap'?'Tap for navigation':'Apple Pencil draws · finger scrolls · hold a line to straighten';
+ const bar=document.getElementById('pencil-bar');
+ bar.classList.toggle('collapsed',!!state.prefs.inkCollapsed);
+ document.getElementById('ink-collapse').textContent=state.prefs.inkCollapsed?'✎ Tools':'⌄ Tools';
+ inkRenderSwatches();
+}
+function inkRenderSwatches(){
+ const root=document.getElementById('ink-swatches');
+ if(!root)return;
+ root.replaceChildren();
+ for(const color of (Array.isArray(state.prefs.inkColors)?state.prefs.inkColors:inkDefaultColors)){
+  const btn=document.createElement('button');btn.type='button';btn.style.background=color;btn.setAttribute('aria-label','Use saved ink color '+color);
+  btn.classList.toggle('active',document.getElementById('page-ink-color').value.toLowerCase()===color.toLowerCase());
+  btn.onclick=()=>{document.getElementById('page-ink-color').value=color;state.prefs.inkLastColor=color;persist();inkRenderSwatches()};
+  root.appendChild(btn);
+ }
+}
+function inkShapePoints(st){
+ const a=st.points||[];
+ if(!a.length)return null;
+ const first=a[0],last=a[a.length-1];
+ if(st.shape==='line')return [first,last];
+ if(st.shape==='rect')return [first,[last[0],first[1]],last,[first[0],last[1]],first];
+ if(st.shape==='ellipse'){
+   const cx=(first[0]+last[0])/2,cy=(first[1]+last[1])/2,rx=(last[0]-first[0])/2,ry=(last[1]-first[1])/2;
+   return Array.from({length:49},(_,i)=>[cx+rx*Math.cos(Math.PI*2*i/48),cy+ry*Math.sin(Math.PI*2*i/48)]);
+ }
+ return a;
+}
+function inkLineCandidate(st){
+ // Snap nearly-straight freehand strokes, but leave normal handwriting alone.
+ const p=st?.points||[];
+ if(p.length<6||!pageInk)return false;
+ const r=pageInk.getBoundingClientRect(),a=p[0],b=p[p.length-1];
+ const dx=(b[0]-a[0])*r.width,dy=(b[1]-a[1])*r.height,len=Math.hypot(dx,dy);
+ if(len<35)return false;
+ const maxErr=p.reduce((m,q)=>{
+   const cross=Math.abs((q[0]-a[0])*r.width*dy-(q[1]-a[1])*r.height*dx)/len;
+   return Math.max(m,cross);
+ },0);
+ return maxErr<Math.max(7,len*.065);
+}
+function inkScheduleHold(){
+ clearTimeout(inkHoldTimer);
+ inkHoldTimer=setTimeout(()=>{
+   if(pageInkStroke&&pageInkMode==='pen'&&inkLineCandidate(pageInkStroke)){
+     pageInkStroke.shape='line';drawPageInk();
+   }
+ },600);
+}
+function inkCoords(e){
+ const r=pageInk.getBoundingClientRect();
+ return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
 }
 function attachPageInk(){
-  pageInkKey=inkScope();
-  pageInkStroke=null;
-  pageInkStrokes=JSON.parse(JSON.stringify(state.drawings['overlay:'+pageInkKey]||[]));
-  const holder=$('#view');
-  if(!holder)return;
-  pageInk=document.createElement('canvas');
-  pageInk.id='page-ink';
-  pageInk.setAttribute('aria-label','Handwriting overlay for '+pageInkKey);
-  holder.appendChild(pageInk);
-  const repaintSize=()=>{
-    if(!pageInk||!pageInk.isConnected)return;
-    const width=Math.max(1,holder.clientWidth),height=Math.max(1,holder.scrollHeight);
-    // Cap backing bitmap to avoid memory pressure on iPads.
-    const scale=Math.min(window.devicePixelRatio||1,2,6000/Math.max(width,height));
-    pageInk.style.width=width+'px';pageInk.style.height=height+'px';
-    const rw=Math.max(1,Math.floor(width*scale)),rh=Math.max(1,Math.floor(height*scale));
-    if(pageInk.width!==rw||pageInk.height!==rh){
-      pageInk.width=rw;pageInk.height=rh;
-    }
-    pageInkContext=pageInk.getContext('2d');
-    pageInkContext.setTransform(scale,0,0,scale,0,0);
-    drawPageInk();
-  };
-  requestAnimationFrame(repaintSize);
-  const coords=e=>{
+ pageInkKey=inkScope();pageInkStroke=null;inkActivePointer=null;inkTouchPointers.clear();
+ pageInkStrokes=JSON.parse(JSON.stringify(state.drawings['overlay:'+pageInkKey]||[]));
+ const holder=$('#view');if(!holder)return;
+ pageInk=document.createElement('canvas');pageInk.id='page-ink';pageInk.setAttribute('aria-label','Handwriting overlay '+pageInkKey);holder.appendChild(pageInk);
+ const resize=()=>{
+   if(!pageInk?.isConnected)return;
+   const w=Math.max(1,holder.clientWidth),h=Math.max(1,holder.scrollHeight);
+   const scale=Math.min(window.devicePixelRatio||1,2,6000/Math.max(w,h));
+   pageInk.style.width=w+'px';pageInk.style.height=h+'px';
+   const aw=Math.max(1,Math.floor(w*scale)),ah=Math.max(1,Math.floor(h*scale));
+   if(pageInk.width!==aw||pageInk.height!==ah){pageInk.width=aw;pageInk.height=ah}
+   pageInkContext=pageInk.getContext('2d');pageInkContext.setTransform(scale,0,0,scale,0,0);drawPageInk();
+ };
+ requestAnimationFrame(resize);
+ // A finger (or two fingers) pans the document; Apple Pencil ink is separate.
+ // Manual pan is used because a full-page canvas must block native touch gestures for pen accuracy.
+ pageInk.addEventListener('pointerdown',e=>{
+  if(pageInkMode==='tap')return;
+  if(e.pointerType==='touch'){
+    e.preventDefault();inkTouchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{pageInk.setPointerCapture(e.pointerId)}catch{}
+    return;
+  }
+  if(inkActivePointer!==null)return;
+  inkActivePointer=e.pointerId;e.preventDefault();
+  const p=inkCoords(e);
+  if(pageInkMode==='eraser'){
     const r=pageInk.getBoundingClientRect();
-    return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];
-  };
-  pageInk.addEventListener('pointerdown',e=>{
-    if(pageInkMode==='tap')return;
-    e.preventDefault();const p=coords(e);
-    if(pageInkMode==='eraser'){
-      const r=pageInk.getBoundingClientRect();
-      const index=pageInkStrokes.findLastIndex(st=>st.points.some(q=>Math.hypot((p[0]-q[0])*r.width,(p[1]-q[1])*r.height)<18));
-      if(index>=0){pageInkStrokes.splice(index,1);storePageInk();drawPageInk()}
-      return;
-    }
-    pageInk.setPointerCapture(e.pointerId);
-    const highlight=pageInkMode==='highlight';
-    pageInkStroke={points:[p],color:document.getElementById('page-ink-color').value,width:Number(document.getElementById('page-ink-size').value)*(highlight?4:1),alpha:highlight?.24:1};
-    drawPageInk();
-  });
-  pageInk.addEventListener('pointermove',e=>{
-    if(!pageInkStroke)return;
-    e.preventDefault();pageInkStroke.points.push(coords(e));drawPageInk();
-  });
-  const finish=()=>{
-    if(!pageInkStroke)return;
-    pageInkStrokes.push(pageInkStroke);pageInkStroke=null;
-    storePageInk();drawPageInk();
-  };
-  pageInk.addEventListener('pointerup',finish);
-  pageInk.addEventListener('pointercancel',finish);
-  pageInk.addEventListener('lostpointercapture',finish);
-  pageInkResize=repaintSize;
-  pageInkSyncToolbar();
+    const i=pageInkStrokes.findLastIndex(st=>(inkShapePoints(st)||[]).some(q=>Math.hypot((p[0]-q[0])*r.width,(p[1]-q[1])*r.height)<17));
+    if(i>=0){pageInkStrokes.splice(i,1);storePageInk();drawPageInk()}
+    inkActivePointer=null;return;
+  }
+  try{pageInk.setPointerCapture(e.pointerId)}catch{}
+  const mode=pageInkMode,high=mode==='highlight';
+  pageInkStroke={points:[p],color:document.getElementById('page-ink-color').value,width:Number(document.getElementById('page-ink-size').value)*(high?4:1),alpha:high?.27:1};
+  if(['line','rect','ellipse'].includes(mode))pageInkStroke.shape=mode;
+  drawPageInk();
+ });
+ pageInk.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'){
+   const old=inkTouchPointers.get(e.pointerId);
+   if(old){
+     e.preventDefault();
+     const dx=e.clientX-old.x,dy=e.clientY-old.y;
+     window.scrollBy({top:-dy,left:-dx,behavior:'instant'});
+     inkTouchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   }
+   return;
+  }
+  if(!pageInkStroke||e.pointerId!==inkActivePointer)return;
+  e.preventDefault();const p=inkCoords(e);
+  pageInkStroke.points.push(p);
+  if(pageInkMode==='pen'&&!pageInkStroke.shape)inkScheduleHold();
+  drawPageInk();
+ });
+ const end=e=>{
+  if(e.pointerType==='touch'){inkTouchPointers.delete(e.pointerId);return}
+  if(e.pointerId!==inkActivePointer)return;
+  clearTimeout(inkHoldTimer);inkActivePointer=null;
+  if(!pageInkStroke)return;
+  pageInkStrokes.push(pageInkStroke);pageInkStroke=null;storePageInk();drawPageInk();
+ };
+ pageInk.addEventListener('pointerup',end);
+ pageInk.addEventListener('pointercancel',end);
+ pageInk.addEventListener('lostpointercapture',end);
+ pageInkResize=resize;pageInkSyncToolbar();
 }
-let pageInkResize=()=>{};
-window.addEventListener('resize',()=>pageInkResize());
+let pageInkResize=()=>{};window.addEventListener('resize',()=>pageInkResize());
 function storePageInk(){
-  if(!state.drawings||typeof state.drawings!=='object')state.drawings={};
-  state.drawings['overlay:'+pageInkKey]=pageInkStrokes;
-  persist();
+ if(!state.drawings||typeof state.drawings!=='object')state.drawings={};
+ state.drawings['overlay:'+pageInkKey]=pageInkStrokes;persist();
 }
 function drawPageInk(){
-  if(!pageInk||!pageInkContext||!pageInk.isConnected)return;
-  const r=pageInk.getBoundingClientRect();
-  pageInkContext.clearRect(0,0,r.width,r.height);
-  for(const st of [...pageInkStrokes,...(pageInkStroke?[pageInkStroke]:[])]){
-    if(!Array.isArray(st.points)||!st.points.length)continue;
-    pageInkContext.beginPath();pageInkContext.strokeStyle=st.color||'#51372b';
-    pageInkContext.globalAlpha=st.alpha??1;
-    pageInkContext.lineWidth=st.width||3;pageInkContext.lineCap='round';pageInkContext.lineJoin='round';
-    st.points.forEach((p,i)=>{
-      if(i===0)pageInkContext.moveTo(p[0]*r.width,p[1]*r.height);
-      else pageInkContext.lineTo(p[0]*r.width,p[1]*r.height);
-    });
-    if(st.points.length===1)pageInkContext.lineTo(st.points[0][0]*r.width+.2,st.points[0][1]*r.height+.2);
-    pageInkContext.stroke();
-  }
-  pageInkContext.globalAlpha=1;
+ if(!pageInk||!pageInkContext||!pageInk.isConnected)return;
+ const r=pageInk.getBoundingClientRect(),ctx=pageInkContext;
+ ctx.clearRect(0,0,r.width,r.height);
+ for(const st of [...pageInkStrokes,...(pageInkStroke?[pageInkStroke]:[])]){
+  const pts=inkShapePoints(st);if(!pts?.length)continue;
+  ctx.beginPath();ctx.strokeStyle=st.color||'#51372b';
+  ctx.globalAlpha=st.alpha??1;ctx.lineWidth=st.width||3;ctx.lineCap='round';ctx.lineJoin='round';
+  pts.forEach((p,i)=>{if(i)ctx.lineTo(p[0]*r.width,p[1]*r.height);else ctx.moveTo(p[0]*r.width,p[1]*r.height)});
+  if(pts.length===1)ctx.lineTo(pts[0][0]*r.width+.2,pts[0][1]*r.height+.2);
+  ctx.stroke();
+ }
+ ctx.globalAlpha=1;
 }
-for(const [id,mode] of [['ink-tap','tap'],['ink-write','pen'],['ink-highlight','highlight'],['ink-erase','eraser']]){
-  document.getElementById(id).addEventListener('click',()=>{
-    pageInkMode=mode;pageInkSyncToolbar();
-  });
+for(const [id,mode] of [['ink-tap','tap'],['ink-write','pen'],['ink-highlight','highlight'],['ink-erase','eraser'],['ink-line','line'],['ink-rect','rect'],['ink-ellipse','ellipse']]){
+ document.getElementById(id).addEventListener('click',()=>{pageInkMode=mode;pageInkSyncToolbar()});
 }
-document.getElementById('page-ink-undo').addEventListener('click',()=>{
-  if(pageInkStrokes.length){pageInkStrokes.pop();storePageInk();drawPageInk();}
+document.getElementById('ink-collapse').addEventListener('click',()=>{state.prefs.inkCollapsed=!state.prefs.inkCollapsed;persist();pageInkSyncToolbar()});
+document.getElementById('page-ink-color').addEventListener('input',e=>{state.prefs.inkLastColor=e.target.value;persist();inkRenderSwatches()});
+document.getElementById('ink-save-color').addEventListener('click',()=>{
+ const c=document.getElementById('page-ink-color').value;
+ const list=Array.isArray(state.prefs.inkColors)?[...state.prefs.inkColors]:[...inkDefaultColors];
+ if(!list.includes(c))list.push(c);
+ state.prefs.inkColors=list.slice(-12);persist();inkRenderSwatches();
 });
-document.getElementById('page-ink-clear').addEventListener('click',()=>{
-  if(confirm('Clear handwritten annotations on this page only?')){
-    pageInkStrokes=[];storePageInk();drawPageInk();
-  }
-});
+document.getElementById('page-ink-undo').addEventListener('click',()=>{if(pageInkStrokes.length){pageInkStrokes.pop();storePageInk();drawPageInk()}});
+document.getElementById('page-ink-clear').addEventListener('click',()=>{if(confirm('Clear handwritten annotations on this page only?')){pageInkStrokes=[];storePageInk();drawPageInk()}});
+if(state.prefs.inkLastColor&&/^#[0-9a-f]{6}$/i.test(state.prefs.inkLastColor))document.getElementById('page-ink-color').value=state.prefs.inkLastColor;
 
 $('#close-event').onclick=()=>$('#event-dialog').close();
 document.addEventListener('click',e=>{let ev=e.target.closest('[data-event]');if(ev){eventDetails(ev.dataset.event);return}let course=e.target.closest('[data-course-select]');if(course){courseSelect(course.dataset.courseSelect);return}let file=e.target.closest('[data-get-syllabus]');if(file){syllabusGet(file.dataset.getSyllabus).then(x=>{if(!x)throw Error('File missing on this device');const u=URL.createObjectURL(x);window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000)}).catch(err=>alert('Could not open syllabus: '+err.message));return}let del=e.target.closest('[data-delete-syllabus]');if(del){if(confirm('Remove this private syllabus PDF from this device?'))syllabusDelete(del.dataset.deleteSyllabus).then(()=>{let c=state.courses.find(x=>x.id===del.dataset.deleteSyllabus);if(c)delete c.syllabusName;persist();render()}).catch(err=>alert(err.message));return}let v=e.target.closest('[data-view]');if(v){goto(v.dataset.view);return}let d=e.target.closest('[data-day]');if(d){setDay(d.dataset.day);goto('today');return}let step=e.target.closest('[data-step]');if(step){setDay(shift(D(),+step.dataset.step));return}let mo=e.target.closest('[data-month]');if(mo){let a=new Date(D()+'T12:00:00');a.setDate(1);a.setMonth(a.getMonth()+(+mo.dataset.month));setDay(a.getFullYear()+'-'+String(a.getMonth()+1).padStart(2,'0')+'-01');return}let p=e.target.closest('[data-pen]');if(p){pencilMode=p.dataset.pen;document.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('active',x===p));return}let a=e.target.closest('[data-action]');if(a){if(a.dataset.action==='export')dl('Enzos_Planner_PRIVATE_Backup_'+D()+'.json',JSON.stringify({format:'enzos-planner-v2',data:state},null,2),'application/json');if(a.dataset.action==='restore')$('#restoreFile').click();if(a.dataset.action==='ics')$('#icsFile').click();if(a.dataset.action==='gcalSync')gcalSync();if(a.dataset.action==='gcalDisconnect'){gcal.token=null;gcal.expiry=0;gcalNote('Disconnected. Imported events stay on this device.')}if(a.dataset.action==='undo'&&strokes.length){strokes.pop();state.drawings[D()]=strokes;persist();redraw()}if(a.dataset.action==='clear'&&confirm('Clear this date’s handwriting?')){strokes=[];state.drawings[D()]=[];persist();redraw()}return}});
