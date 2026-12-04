@@ -29,3 +29,6 @@ Authorized read-only Google calendars refresh around every 10 minutes while the 
 
 ## School & Fitness (v0.5)
 Each class now has its own editable profile, note areas, assignments/exams synced into the calendar, and a private PDF syllabus attachment in IndexedDB (not included in JSON backups). The documented existing workout schedule is presented by weekday with checkable warmups, sets/reps, weight logging, extra exercises, date-specific notes and return navigation. Unconfirmed exercise details are clearly marked. Changes are committed; actual iPad device test is pending.
+
+## Pencil tools v0.6
+Added compact/collapsible tool palette, saved pen colors, pen, translucent highlighter, eraser, undo, line/rectangle/oval shape tools, hold a nearly straight stroke to snap, and manual finger scrolling over the writing canvas. Gesture behavior requires physical iPad testing. Browser-based app cannot receive Apple's native Pencil hardware double-tap events; native PencilKit app needed for that. Existing per-page strokes preserved.
