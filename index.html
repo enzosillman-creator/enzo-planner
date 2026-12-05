@@ -621,7 +621,7 @@ $('#medScheduleFile').onchange=async e=>{const file=e.target.files?.[0];if(!file
  prn:!!m.prn,notes:String(m.notes||'').slice(0,300)}});
  const old=Array.isArray(state.meds)?state.meds:[];
  const incomingNames=new Set(incoming.map(m=>m.name.toLowerCase()));
- const prior=old.filter(m=>!incomingNames.has(String(m.name||'').trim().toLowerCase())&&!/cjc[- ]?1295/i.test(String(m.name||'')));
+ const prior=old.filter(m=>!incomingNames.has(String(m.name||'').trim().toLowerCase())&&!/\bcjc\b/i.test(String(m.name||'')));
  if(!confirm('Import '+incoming.length+' private medication entries? Existing matches and CJC-1295 entries will be replaced. Other planner data stays unchanged.'))return;
  state.meds=prior.concat(incoming);persist();render();alert('Medication schedule imported. Verify all details with your prescriber; unconfirmed tesamorelin is not scheduled.');
  }catch(err){alert('Medication import failed: '+err.message)}finally{e.target.value=''}
